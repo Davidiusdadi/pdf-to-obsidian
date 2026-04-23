@@ -1,0 +1,18 @@
+{
+	"compilerOptions": {
+		"outDir": "./dist/",
+		"sourceMap": true,
+		"declaration": true,
+		"types": ["node"],
+		"moduleResolution": "nodenext",
+		"module": "NodeNext",
+		"skipLibCheck": true,
+		"target": "ESNext",
+		"allowJs": false,
+		"esModuleInterop": true,
+		"baseUrl": ".",
+		"rootDir": "."
+	},
+	"include": ["./src/*.ts", "./src**/*.ts", "./*.ts"],
+	"exclude": ["dist", "test", "old"]
+}

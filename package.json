@@ -1,0 +1,48 @@
+{
+	"name": "pdf-to-obsidian",
+	"version": "0.1.0",
+	"description": "Convert PDF books into Obsidian-flavored Markdown with OCR, TOC extraction, and header/footer stripping.",
+	"main": "dist/src/index.js",
+	"types": "dist/src/index.d.ts",
+	"license": "MIT",
+	"type": "module",
+	"keywords": [
+		"pdf",
+		"obsidian",
+		"ocr",
+		"markdown",
+		"mistral",
+		"anthropic",
+		"langchain"
+	],
+	"scripts": {
+		"build": "tsc",
+		"example": "bun run examples/full.ts",
+		"example:full": "bun run examples/full.ts",
+		"example:single": "bun run examples/single-md.ts",
+		"example:single-toc": "bun run examples/single-md-with-toc.ts",
+		"example:single-toc-extracted": "bun run examples/single-md-extracted-toc.ts"
+	},
+	"dependencies": {
+		"@langchain/anthropic": "^1.3.3",
+		"@langchain/core": "^1.1.8",
+		"@mistralai/mistralai": "^1.11.0",
+		"gray-matter": "^4.0.3",
+		"hast-util-to-text": "^4.0.2",
+		"he": "^1.2.0",
+		"katex": "^0.16.27",
+		"rehype-parse": "^9.0.1",
+		"remark-math": "^6.0.0",
+		"remark-parse": "^11.0.0",
+		"remark-stringify": "^11.0.0",
+		"unified": "^11.0.5",
+		"unist-util-visit": "^5.0.0",
+		"yaml": "^2.8.2",
+		"zod": "^4.1.13"
+	},
+	"devDependencies": {
+		"@types/bun": "^1.3.5",
+		"@types/he": "^1.2.3",
+		"@types/node": "^22.15.30"
+	}
+}
