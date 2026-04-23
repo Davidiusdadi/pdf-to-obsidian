@@ -5,7 +5,7 @@ import { reworkPages } from '../reworkPages.js'
 import { patchImageReferencesClassic } from '../patchImageReferences.js'
 import { getPdfPageCount } from '../getPdfPageCount.js'
 import { mergeBatches } from '../mergeBatches.js'
-import { extractIndexMd } from '../extractIndexMd.js'
+import { extractIndexMd, type BookMetadata } from '../extractIndexMd.js'
 import { detectToc } from '../detectToc.js'
 import { extractPageOffset } from '../extractPageOffset.js'
 import { createModel } from '../model/langchain.js'
@@ -16,15 +16,33 @@ import { calcPageChapterProgress, type ChapterBreadcrumb } from '../calcPageChap
 import { reconstructTocFromHeadings } from '../reconstructTOC.js'
 import { cleanOutputFiles } from '../cleanOutputFiles.js'
 
+export type TocStrategy = 'detect' | 'generate_from_h1' | 'ignore'
+
 export async function workflowPDFtoObsidianMd(opts: {
 	pdf: string
 	max_pages?: number
 	maxSegmentMb?: number
 	output_dir?: string
-	on_no_toc?: 'generate_from_h1' | 'abort' | 'ignore'
+	/**
+	 * TOC strategy chain. Evaluated in order; first one to produce (or terminate) wins.
+	 * - `'detect'` — use Claude to parse the book's TOC page. Also extracts metadata.
+	 * - `'generate_from_h1'` — reconstruct from markdown heading markers, no LLM.
+	 * - `'ignore'` — proceed without a TOC (acts as a chain terminator; never "fails").
+	 *
+	 * Examples:
+	 * - `['detect']` — LLM-detect or abort.
+	 * - `['detect', 'generate_from_h1']` — detect, fall back to heading reconstruction; abort if both fail.
+	 * - `['detect', 'generate_from_h1', 'ignore']` — same, but continue without a TOC instead of aborting.
+	 * - `['ignore']` — skip TOC work entirely.
+	 * - Exhausting the list with no match aborts the run.
+	 *
+	 * Default: `['detect', 'generate_from_h1']`.
+	 */
+	toc?: TocStrategy[]
 	hook_preprocess_page?: (file: OutputFile) => Promise<OutputFile> | OutputFile
 }): Promise<{ success: true; output_dir: string } | { success: false; reason: string; output_dir: null }> {
-	const { pdf, max_pages, maxSegmentMb = 25, output_dir: providedOutputDir, on_no_toc = 'generate_from_h1' } = opts
+	const { pdf, max_pages, maxSegmentMb = 25, output_dir: providedOutputDir } = opts
+	const tocStrategies: TocStrategy[] = opts.toc ?? ['detect', 'generate_from_h1']
 
 	const file_name_wo_ext = path.basename(pdf, path.extname(pdf))
 
@@ -81,26 +99,61 @@ export async function workflowPDFtoObsidianMd(opts: {
 		fs.mkdirSync(image_dir, { recursive: false })
 	}
 
-	// Detect TOC location
-	console.log('Detecting table of contents location...')
-	const tocDetection = await detectToc({
-		files: prepared,
-		cacheDir: cache_dir
-	})
-	console.log(`TOC detection: found=${tocDetection.found}, startPage=${tocDetection.startPage}, endPage=${tocDetection.endPage}`)
+	let tocEntries: Array<{ heading: string; page_num?: string; indent_level: number }> | undefined
+	let pageOffsetResult: { offset: number; confidence: number; reasoning: string } | undefined
+	let indexMetadata: BookMetadata = {}
+	let resolvedVia: TocStrategy | 'none' = 'none'
 
-	// Extract metadata and TOC using LLM
-	console.log('Extracting metadata and table of contents...')
-	const indexResult = await extractIndexMd(prepared, {
-		cacheDir: cache_dir,
-		maxPages: 15
-	})
-	console.log(`Index extraction: found=${indexResult.found}, tocEntries=${indexResult.toc?.length ?? 0}, title="${indexResult.metadata.title ?? ''}"`)
+	for (const strategy of tocStrategies) {
+		if (strategy === 'detect') {
+			console.log('Detecting table of contents location...')
+			const tocDetection = await detectToc({ files: prepared, cacheDir: cache_dir })
+			console.log(`TOC detection: found=${tocDetection.found}, startPage=${tocDetection.startPage}, endPage=${tocDetection.endPage}`)
+
+			console.log('Extracting metadata and table of contents...')
+			const indexResult = await extractIndexMd(prepared, { cacheDir: cache_dir, maxPages: 15 })
+			console.log(`Index extraction: found=${indexResult.found}, tocEntries=${indexResult.toc?.length ?? 0}, title="${indexResult.metadata.title ?? ''}"`)
+			indexMetadata = indexResult.metadata
+
+			if (tocDetection.found && indexResult.found && indexResult.toc?.length) {
+				console.log('Extracting page offset...')
+				const model = createModel()
+				pageOffsetResult = await extractPageOffset(tocDetection, indexResult.toc, prepared, model, {
+					cacheDir: cache_dir,
+					pagesToAnalyze: 7
+				})
+				console.log(`Offset: ${pageOffsetResult.offset} (confidence ${pageOffsetResult.confidence})`)
+				tocEntries = indexResult.toc
+				resolvedVia = 'detect'
+				break
+			}
+		} else if (strategy === 'generate_from_h1') {
+			console.log('Reconstructing TOC from markdown headings...')
+			const entries = reconstructTocFromHeadings({ files: prepared, pageOffset: 0 })
+			if (entries.length > 0) {
+				tocEntries = entries
+				pageOffsetResult = { offset: 0, confidence: 1.0, reasoning: 'Reconstructed from headings' }
+				resolvedVia = 'generate_from_h1'
+				console.log(`Reconstructed ${entries.length} TOC entries from headings`)
+				break
+			}
+			console.log('No markdown headings found; moving to next strategy')
+		} else if (strategy === 'ignore') {
+			console.log('Proceeding without a TOC (strategy: ignore)')
+			resolvedVia = 'ignore'
+			break
+		}
+	}
+
+	if (!tocEntries && resolvedVia !== 'ignore') {
+		console.log('All TOC strategies exhausted; aborting')
+		return { success: false, reason: 'no_toc_found', output_dir: null }
+	}
 
 	// Rename files with book title if available
-	if (indexResult.metadata.title) {
-		console.log(`Renaming files with book title: ${indexResult.metadata.title}`)
-		const sanitizedTitle = indexResult.metadata.title
+	if (indexMetadata.title) {
+		console.log(`Renaming files with book title: ${indexMetadata.title}`)
+		const sanitizedTitle = indexMetadata.title
 			.toLowerCase()
 			.replace(/[^a-z0-9]+/g, '_')
 			.replace(/^_+|_+$/g, '')
@@ -121,50 +174,6 @@ export async function workflowPDFtoObsidianMd(opts: {
 			}
 			return file
 		})
-	}
-
-	// Extract page offset if TOC was found
-	let pageOffsetResult = undefined
-	let tocEntries = indexResult.toc
-
-	if (tocDetection.found && indexResult.found && indexResult.toc && indexResult.toc.length > 0) {
-		console.log('Extracting page offset...')
-		const model = createModel()
-		pageOffsetResult = await extractPageOffset(tocDetection, indexResult.toc, prepared, model, {
-			cacheDir: cache_dir,
-			pagesToAnalyze: 7
-		})
-
-		console.log('\n=== Page Offset Result ===')
-		console.log(`Offset: ${pageOffsetResult.offset}`)
-		console.log(`Confidence: ${pageOffsetResult.confidence}`)
-		console.log(`Reasoning: ${pageOffsetResult.reasoning}`)
-		console.log('========================\n')
-	} else {
-		// Handle case when no TOC is detected
-		console.log('No TOC detected in document')
-
-		if (on_no_toc === 'abort') {
-			console.log('Aborting operation as requested (on_no_toc: "abort")')
-			return {
-				success: false,
-				reason: 'no_toc_detected',
-				output_dir: null
-			}
-		} else if (on_no_toc === 'generate_from_h1') {
-			console.log('Generating TOC from markdown headings (on_no_toc: "generate_from_h1")')
-			// Reconstruct TOC from markdown headings
-			tocEntries = reconstructTocFromHeadings({
-				files: prepared,
-				pageOffset: 0 // No offset when reconstructing from headings
-			})
-
-			// Set pageOffsetResult to 0 for reconstructed TOC
-			pageOffsetResult = { offset: 0, confidence: 1.0, reasoning: 'Reconstructed from headings' }
-
-			console.log(`Reconstructed ${tocEntries.length} TOC entries from markdown headings`)
-		}
-		// If on_no_toc is 'ignore', tocEntries remains undefined and we continue without TOC
 	}
 
 	// Generate additional files
@@ -199,17 +208,12 @@ export async function workflowPDFtoObsidianMd(opts: {
 
 	// Generate metadata.md, contents.md, and toc.md AFTER addFrontMatter (so they don't get navigation added)
 	const markdownFiles = allFiles.filter((f): f is Extract<OutputFile, { type: 'markdown' }> => f.type === 'markdown' && f.page >= 0)
-	const hasMetadata = Object.keys(indexResult.metadata).some((key) => indexResult.metadata[key as keyof typeof indexResult.metadata])
+	const hasMetadata = Object.keys(indexMetadata).some((key) => indexMetadata[key as keyof typeof indexMetadata])
 	if (hasMetadata) {
-		// Determine toc_mode based on how TOC was obtained
-		let tocMode: 'extracted' | 'generated_from_h1' | 'none' = 'none'
-		if (tocDetection.found && indexResult.found) {
-			tocMode = 'extracted'
-		} else if (on_no_toc === 'generate_from_h1' && tocEntries && tocEntries.length > 0) {
-			tocMode = 'generated_from_h1'
-		}
+		const tocMode: 'extracted' | 'generated_from_h1' | 'none' =
+			resolvedVia === 'detect' ? 'extracted' : resolvedVia === 'generate_from_h1' ? 'generated_from_h1' : 'none'
 
-		const metadataMd = generateMetadataMd(indexResult.metadata, {
+		const metadataMd = generateMetadataMd(indexMetadata, {
 			page_offset: pageOffsetResult?.offset,
 			page_count: markdownFiles.length,
 			toc_mode: tocMode
@@ -233,7 +237,7 @@ export async function workflowPDFtoObsidianMd(opts: {
 
 	// Generate toc.md if we have TOC entries
 	if (tocEntries && tocEntries.length > 0) {
-		const tocMd = generateTocMd(tocEntries, indexResult.metadata, prepared, pageOffsetResult)
+		const tocMd = generateTocMd(tocEntries, indexMetadata, prepared, pageOffsetResult)
 		allFiles.push({
 			type: 'markdown',
 			file_name: 'toc.md',

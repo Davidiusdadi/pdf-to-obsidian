@@ -10,7 +10,7 @@ import { workflowPDFtoObsidianMd } from 'pdf-to-obsidian'
 await workflowPDFtoObsidianMd({
   pdf: 'path/to/book.pdf',
   output_dir: 'path/to/output',
-  on_no_toc: 'generate_from_h1',
+  toc: ['detect', 'generate_from_h1'],
   hook_preprocess_page: async (file) => file
 })
 ```
@@ -19,10 +19,12 @@ await workflowPDFtoObsidianMd({
 |---|---|---|---|
 | `pdf` | `string` | — | Input PDF path |
 | `output_dir` | `string?` | alongside PDF | Where to write output |
-| `on_no_toc` | `'generate_from_h1' \| 'abort' \| 'ignore'` | `'generate_from_h1'` | Fallback when no TOC is found |
+| `toc` | `('detect' \| 'generate_from_h1' \| 'ignore')[]` | `['detect', 'generate_from_h1']` | TOC strategy chain. First match (or `'ignore'`) wins. Exhausting the chain without a match aborts. |
 | `maxSegmentMb` | `number` | `25` | OCR upload chunk size |
 | `max_pages` | `number?` | — | Debug truncation |
 | `hook_preprocess_page` | `(file) => file` | — | Transform each page before write |
+
+The `toc` option lets you trade cost for quality: `'detect'` uses Claude to parse the book's own TOC page (best, also extracts metadata); `'generate_from_h1'` reconstructs from markdown heading markers (free, coarser); `'ignore'` proceeds without any TOC. Chain them as fallbacks, e.g. `['detect', 'generate_from_h1', 'ignore']` — try LLM, then headings, otherwise just output the pages.
 
 For simpler single-file variants, use the lower-level primitives directly (`mergeBatches`, `reconstructTocFromHeadings`, `extractIndexMd`, `markdownStripInlineLatex`). See `examples/`.
 
@@ -78,16 +80,16 @@ flowchart TD
     PageCount --> Slice["Slice into segments<br/><i>qpdf → pdftoppm → convert</i>"]
     Slice --> OCR["<b>Mistral</b>: OCR per segment"]
     OCR --> PatchImg[Patch image refs → img/]
-    PatchImg --> DetectTOC["<b>Claude</b>: detectToc"]
-    DetectTOC --> Extract["<b>Claude</b>: extractIndexMd<br/>TOC + metadata"]
-    Extract --> HasTOC{TOC found?}
-    HasTOC -->|yes| Offset["<b>Claude</b>: extractPageOffset"]
-    HasTOC -->|no| OnNoTOC{on_no_toc}
-    OnNoTOC -->|abort| Fail([failure])
-    OnNoTOC -->|generate_from_h1| Local[reconstructTocFromHeadings]
-    OnNoTOC -->|ignore| SkipTOC[no TOC]
+    PatchImg --> TocLoop{"for each strategy in toc"}
+    TocLoop -->|detect| Detect["<b>Claude</b>: detectToc + extractIndexMd<br/>TOC + metadata"]
+    Detect -->|found| Offset["<b>Claude</b>: extractPageOffset"]
+    Detect -->|not found| TocLoop
+    TocLoop -->|generate_from_h1| Local[reconstructTocFromHeadings]
+    Local -->|found| Breadcrumbs
+    Local -->|no headings| TocLoop
+    TocLoop -->|ignore| SkipTOC[no TOC]
+    TocLoop -->|exhausted| Fail([failure])
     Offset --> Breadcrumbs[calcPageChapterProgress]
-    Local --> Breadcrumbs
     SkipTOC --> FrontMatter
     Breadcrumbs --> FrontMatter[addFrontMatter]
     FrontMatter --> Hook[hook_preprocess_page]

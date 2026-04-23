@@ -24,7 +24,7 @@ const hook_preprocess_page = async (file: OutputFile): Promise<OutputFile> => {
 const result = await workflowPDFtoObsidianMd({
 	pdf,
 	output_dir,
-	on_no_toc: 'generate_from_h1',
+	toc: ['detect', 'generate_from_h1'],
 	maxSegmentMb: 4,
 	hook_preprocess_page
 })
