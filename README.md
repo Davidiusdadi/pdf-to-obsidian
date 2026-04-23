@@ -74,14 +74,14 @@ A cold full run costs a few cents. Results cache to `<output>/.cache/`; re-runs 
 
 ```mermaid
 flowchart TD
-    PDF([PDF]) --> PageCount[Get page count<br/>pdfinfo]
-    PageCount --> Slice[Slice into segments<br/>qpdf → pdftoppm → convert]
-    Slice --> OCR[Mistral OCR per segment]
+    PDF([PDF]) --> PageCount["Get page count<br/><i>pdfinfo</i>"]
+    PageCount --> Slice["Slice into segments<br/><i>qpdf → pdftoppm → convert</i>"]
+    Slice --> OCR["<b>Mistral</b>: OCR per segment"]
     OCR --> PatchImg[Patch image refs → img/]
-    PatchImg --> DetectTOC[Claude: detectToc]
-    DetectTOC --> Extract[Claude: extractIndexMd<br/>TOC + metadata]
+    PatchImg --> DetectTOC["<b>Claude</b>: detectToc"]
+    DetectTOC --> Extract["<b>Claude</b>: extractIndexMd<br/>TOC + metadata"]
     Extract --> HasTOC{TOC found?}
-    HasTOC -->|yes| Offset[Claude: extractPageOffset]
+    HasTOC -->|yes| Offset["<b>Claude</b>: extractPageOffset"]
     HasTOC -->|no| OnNoTOC{on_no_toc}
     OnNoTOC -->|abort| Fail([failure])
     OnNoTOC -->|generate_from_h1| Local[reconstructTocFromHeadings]
@@ -93,18 +93,9 @@ flowchart TD
     FrontMatter --> Hook[hook_preprocess_page]
     Hook --> Synth[metadata.md, contents.md, toc.md]
     Synth --> Write([writeOut])
-
-    classDef mistral fill:#fff2cc,stroke:#d6b656
-    classDef claude fill:#dae8fc,stroke:#6c8ebf
-    classDef local fill:#d5e8d4,stroke:#82b366
-    classDef shell fill:#f8cecc,stroke:#b85450
-    class OCR mistral
-    class DetectTOC,Extract,Offset claude
-    class PatchImg,Local,Breadcrumbs,FrontMatter,Hook,Synth,Write,SkipTOC local
-    class PageCount,Slice shell
 ```
 
-Yellow = Mistral, blue = Claude, red = shell-out to system binaries (poppler-utils, qpdf, ImageMagick), green = local JS. Every network call is cached to YAML under `<output>/.cache/`; warm re-runs hit disk only.
+Network calls are labelled by provider; italicised entries are shell-outs to system binaries. Everything else is local JS. Mistral and Claude results are cached as YAML under `<output>/.cache/`; warm re-runs hit disk only.
 
 ## Caveats
 
