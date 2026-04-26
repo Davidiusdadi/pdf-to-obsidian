@@ -49,15 +49,17 @@ export async function ocrProcess(opts: {
 	 * Default: `['detect', 'generate_from_h1']`.
 	 */
 	toc?: TocStrategy[]
-	/** OCR provider to use (default: 'dots') */
+	/** OCR provider id (default: 'dots-1.0'). One of the keys in `PROVIDERS`. */
 	ocr_provider?: OcrProvider
+	/** Override the prompt for this run (defaults to the provider profile's prompt). */
+	prompt_name?: string
 	/** Use output_dir exactly as given, without appending the input filename */
 	output_dir_as_is?: boolean
 	hook_preprocess_page?: (file: OutputFile) => Promise<OutputFile> | OutputFile
-	/** Image scaling options (DPI for PDF render, max-edge clamp). Defaults: dpi=200. */
+	/** Image scaling overrides. Merged on top of the provider profile's defaults. */
 	image_options?: ImageLoadOptions
 }): Promise<{ success: true; output_dir: string } | { success: false; reason: string; output_dir: null }> {
-	const { input, max_pages, maxSegmentMb = 25, output_dir: providedOutputDir, ocr_provider, output_dir_as_is, image_options } = opts
+	const { input, max_pages, maxSegmentMb = 25, output_dir: providedOutputDir, ocr_provider, prompt_name, output_dir_as_is, image_options } = opts
 	const tocStrategies: TocStrategy[] = opts.toc ?? ['detect', 'generate_from_h1']
 
 	const file_name_wo_ext = path.basename(input, path.extname(input))
@@ -87,6 +89,7 @@ export async function ocrProcess(opts: {
 		cacheDir: cache_dir,
 		maxSizeMb: maxSegmentMb,
 		provider: ocr_provider,
+		promptName: prompt_name,
 		toPage: max_pages !== undefined ? max_pages - 1 : undefined,
 		imageOptions: image_options
 	})

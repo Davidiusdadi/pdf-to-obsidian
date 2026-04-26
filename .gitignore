@@ -3,4 +3,5 @@ dist/
 .env
 *.log
 .DS_Store
-examples/output/
+.cache
+.claude_code_opus_46

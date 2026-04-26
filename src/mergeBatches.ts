@@ -97,8 +97,10 @@ export interface MergeBatchesOptions {
 	maxSizeMb?: number
 	/** Maximum number of sequential pages (default: 1000) */
 	maxSeqPages?: number
-	/** OCR provider (default: 'dots') */
+	/** OCR provider (default: 'dots-1.0') */
 	provider?: OcrProvider
+	/** Override prompt name */
+	promptName?: string
 	/** Last page to process inclusive, 0-based (default: last page) */
 	toPage?: number
 	/** Image scaling options (DPI, max-edge clamp) */
@@ -110,7 +112,7 @@ export interface MergeBatchesOptions {
  * Automatically handles segmentation based on file size and page count limits.
  */
 export async function mergeBatches(opts: MergeBatchesOptions): Promise<OutputFile[]> {
-	const { source, cacheDir, bookTitle, maxSizeMb, maxSeqPages, provider, toPage, imageOptions } = opts
+	const { source, cacheDir, bookTitle, maxSizeMb, maxSeqPages, provider, promptName, toPage, imageOptions } = opts
 
 	console.log(`Processing source: ${source.type}`)
 
@@ -121,6 +123,7 @@ export async function mergeBatches(opts: MergeBatchesOptions): Promise<OutputFil
 		maxSizeMb,
 		maxSeqPages,
 		provider,
+		promptName,
 		toPage,
 		imageOptions
 	})

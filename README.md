@@ -1,8 +1,10 @@
 # pdf-to-obsidian
 
-Converts PDFs (or images, or image sequences) into Obsidian-flavored Markdown. Pluggable OCR backend (dots.ocr or Mistral), Claude for TOC and metadata.
+Converts PDFs (or images, or image sequences) into Obsidian-flavored Markdown. Pluggable OCR backends — **dots.ocr 1.0**, **dots.mocr** (the 2026 successor), **Qwen3-VL 8B**, or **Mistral OCR** — with Claude for TOC and metadata.
 
 ## Usage
+
+The library exposes one function for the full pipeline:
 
 ```ts
 import { ocrProcess } from 'pdf-to-obsidian'
@@ -10,40 +12,69 @@ import { ocrProcess } from 'pdf-to-obsidian'
 await ocrProcess({
   input: 'path/to/book.pdf',         // also accepts: a single .jpg/.png, a directory of pages, or a glob
   output_dir: 'path/to/output',
-  ocr_provider: 'dots',              // or 'mistral'
+  ocr_provider: 'dots-mocr',         // see PROVIDERS below
   toc: ['detect', 'generate_from_h1'],
   hook_preprocess_page: async (file) => file
 })
 ```
 
+…and a higher-level `runOCRJob` wrapper that defaults the post-processor and is also a CLI:
+
+```ts
+import { runOCRJob } from 'pdf-to-obsidian'
+
+await runOCRJob({
+  input: 'path/to/book.pdf',
+  outputDir: 'path/to/out',
+  provider: 'dots-mocr'
+})
+```
+
+```bash
+# CLI form
+tsx --env-file=.env src/runOCRJob.ts \
+  --input ./book.pdf --provider dots-mocr --output ./out
+```
+
+## Providers
+
+| ID | Backend | Where it runs | Strengths | Weaknesses |
+|---|---|---|---|---|
+| `dots-1.0` | rednote-hilab/dots.ocr 1.0 | self-hosted vLLM | strong layout detection, faithful transcription, page header/footer classified | tight per-element bbox crops can miss adjacent picture regions |
+| `dots-mocr` | rednote-hilab/dots.mocr (2026) | self-hosted vLLM | same shape as dots-1.0; lower edit distance and better reading order in Rednote's published numbers | same image-region cropping limitation as dots-1.0 |
+| `qwen3-vl-8b` | Qwen3-VL 8B Instruct | ollama (local or tunneled) | wider picture-region crops; HTML-mode native; smaller VRAM footprint (~6 GB) | paraphrases occasionally; no native page-header/footer classification at this size |
+| `mistral` | mistral-ocr-latest | hosted (paid API) | best illustration cropping; PDF batch mode | hallucinates uncommon non-English words; no header/footer classification |
+
+Each is a **profile** in `src/providers/profiles.ts` — an `(id → { kind, baseUrl, model, prompt, imageOptions })` lookup. Cache files are keyed by id (`.ocr_response_<id>-<from>-<to>.yaml`), so multiple providers can share the same cache directory without collision.
+
+### `ocrProcess` options
+
 | Param | Type | Default | Purpose |
 |---|---|---|---|
-| `input` | `string` | — | Input path: a `.pdf`, a single image, a directory of images, or a glob |
-| `output_dir` | `string?` | alongside PDF | Where to write output |
-| `ocr_provider` | `'dots' \| 'mistral'` | `'dots'` | Which OCR backend to use |
-| `toc` | `('detect' \| 'generate_from_h1' \| 'ignore')[]` | `['detect', 'generate_from_h1']` | TOC strategy chain. First match (or `'ignore'`) wins. Exhausting the chain without a match aborts. |
-| `maxSegmentMb` | `number` | `25` | Mistral PDF-batch chunk size (ignored for dots.ocr) |
+| `input` | `string` | — | Input path: a `.pdf`, single image, directory of images, or glob |
+| `output_dir` | `string?` | alongside input | Where to write output |
+| `ocr_provider` | `ProviderId` | `'dots-1.0'` | One of the keys in `PROVIDERS` |
+| `prompt_name` | `string?` | profile default | Override the prompt sent to the model (e.g. `layout_all_en`, `qwenvl_html`) |
+| `toc` | `('detect' \| 'generate_from_h1' \| 'ignore')[]` | `['detect', 'generate_from_h1']` | TOC strategy chain. First match (or `'ignore'`) wins. Exhausting the chain aborts. |
+| `image_options` | `{ dpi?: number; maxDimensionPx?: number }` | per-provider | PDF render DPI and longest-edge clamp; merged on top of provider profile defaults |
 | `max_pages` | `number?` | — | Debug truncation |
-| `image_options` | `{ dpi?: number; maxDimensionPx?: number }` | `{ dpi: 200 }` | PDF render DPI and longest-edge clamp |
+| `maxSegmentMb` | `number` | `25` | Mistral PDF-batch chunk size (ignored for per-page providers) |
 | `hook_preprocess_page` | `(file) => file` | — | Transform each page before write |
 
 ### Input sources
 
 The `input` argument is resolved via `resolveInputSource`:
+
 - **`*.pdf`** → rasterized via `pdftoppm` at `image_options.dpi`
 - **`*.jpg`/`*.png`** → single-page input
-- **Directory of `.jpg`/`.png` files** → image sequence (sorted alphabetically, one page each)
+- **Directory of `.jpg`/`.png` files** → image sequence (sorted alphabetically)
 - **Glob pattern** (e.g. `pages/n*_w1200.jpg`) → image sequence
 
-Image sequences run through the full workflow (TOC reconstruction, frontmatter, breadcrumbs) — useful for archive.org page scans or pre-rendered exports.
+Image sequences run through the full vault workflow (TOC reconstruction, frontmatter, breadcrumbs) — useful for archive.org page scans or pre-rendered exports.
 
-The `toc` option lets you trade cost for quality: `'detect'` uses Claude to parse the book's own TOC page (best, also extracts metadata); `'generate_from_h1'` reconstructs from markdown heading markers (free, coarser); `'ignore'` proceeds without any TOC. Chain them as fallbacks, e.g. `['detect', 'generate_from_h1', 'ignore']` — try LLM, then headings, otherwise just output the pages.
-
-For lower-level access, the primitives behind `ocrProcess` are also exported: `mergeBatches`, `parseFileOcrPatch`, `resolveInputSource`, `loadPage`, `reconstructTocFromHeadings`, `extractIndexMd`, `markdownStripInlineLatex`, `markdownPromoteHeaderFooterToFrontmatter`. See `examples/`.
+For lower-level access, the primitives behind `ocrProcess` are exported: `mergeBatches`, `parseFileOcrPatch`, `resolveInputSource`, `loadPage`, `reconstructTocFromHeadings`, `extractIndexMd`, `markdownStripInlineLatex`, `markdownPromoteHeaderFooterToFrontmatter`. See `examples/`.
 
 ## What you get
-
-Vault mode (full pipeline):
 
 ```
 <book>/
@@ -51,14 +82,15 @@ Vault mode (full pipeline):
 ├── toc.md           # nested TOC with wikilinks
 ├── contents.md      # consolidated body
 ├── pages/           # one .md per page with prev/next + breadcrumb frontmatter
-└── img/             # extracted figures
+├── img/             # extracted figures
+└── .cache/          # YAML OCR cache, prefix-keyed by provider id
 ```
 
-Single-file mode (the `example:single*` variants) writes one `<book>.md` plus `img/`.
+Same output shape regardless of input type or provider — a single file, a glob of pages, and a 1000-page PDF all yield the same structure.
 
 ## Setup
 
-Needs `pdfinfo`, `qpdf`, `pdftoppm` (poppler-utils) and `convert` (ImageMagick) on the `PATH`.
+System binaries: `pdfinfo`, `qpdf`, `pdftoppm` (poppler-utils) and `convert` (ImageMagick) on the `PATH`.
 
 ```bash
 # Debian/Ubuntu
@@ -67,44 +99,79 @@ sudo apt install poppler-utils qpdf imagemagick
 brew install poppler qpdf imagemagick
 
 pnpm install
-cp .env.example .env   # fill in MISTRAL_API_KEY and ANTHROPIC_API_KEY
+cp .env.example .env   # fill in keys (see below)
+```
+
+`.env` keys:
+
+```
+# dots-1.0 / dots-mocr (vLLM)
+DOTS_OCR_BASE_URL=http://127.0.0.1:8000/v1
+DOTS_OCR_API_KEY=dummy
+
+# qwen3-vl-8b (ollama)
+OLLAMA_BASE_URL=http://127.0.0.1:11434/v1
+
+# mistral (hosted)
+MISTRAL_API_KEY=...
+
+# Claude — only needed when toc includes 'detect'
+ANTHROPIC_API_KEY=...
 ```
 
 ## Examples
 
-`examples/` has four single-fixture variants on the Art of War PDF (~130 pages, Project Gutenberg):
+### Single-fixture variants (legacy demos)
+
+`examples/` has four scripts that run the Art of War PDF (~130 pages, Project Gutenberg):
 
 - `pnpm run example:single` — OCR only, one concatenated `.md`
 - `pnpm run example:single-toc` — same, plus a TOC reconstructed from h1 markers (no LLM)
 - `pnpm run example:single-toc-extracted` — same, but TOC and metadata extracted by Claude
 - `pnpm run example:full` — per-page vault with chapter breadcrumbs, wikilinks, images
 
-…and `examples/compare.ts`, which runs every fixture (PDFs, standalone images, image-sequence directories) through both providers into side-by-side output:
+### Multi-fixture, multi-provider runs
 
-```bash
-# all fixtures, dots provider
-pnpm exec tsx --env-file=.env examples/compare.ts dots
+Two flavours, side by side:
 
-# one fixture only
-pnpm exec tsx --env-file=.env examples/compare.ts mistral art-of-war.pdf
+- **`examples/compare.ts`** (legacy, positional args) — runs all fixtures with one provider:
+  ```bash
+  tsx --env-file=.env examples/compare.ts dots-mocr             # all fixtures
+  tsx --env-file=.env examples/compare.ts mistral art-of-war.pdf
+  tsx --env-file=.env examples/compare.ts dots-mocr --max-pages 10 --dpi 150 --max-dim 1600
+  ```
 
-# tighter render: 150 DPI, longest-edge clamp 1600 px
-pnpm exec tsx --env-file=.env examples/compare.ts dots art-of-war.pdf --dpi 150 --max-dim 1600
+- **`examples/runOCRForExamples.ts`** (refactored, yargs) — uses `runOCRJob`, accepts comma-separated provider lists:
+  ```bash
+  tsx --env-file=.env examples/runOCRForExamples.ts --providers dots-mocr,qwen3-vl-8b
+  tsx --env-file=.env examples/runOCRForExamples.ts --providers mistral --fixture magazine-article-ueber-ki-with-illustration.jpg
+  ```
 
-# bound the page count
-pnpm exec tsx --env-file=.env examples/compare.ts dots TheLittlePrince.pdf --max-pages 10
-```
+Output lands at `examples/output/<fixture>/<provider-id>/`. Cache lives next to it. Cache files survive deletion of the rendered output, so iterating on post-processing or frontmatter shape doesn't trigger fresh OCR.
 
-Output lands at `examples/output/<fixture>/<provider>/`; the OCR cache lives at `examples/output/<fixture>/.cache/` for solo images (shared, prefix-keyed by provider) or `<fixture>/<provider>/.cache/` for PDFs/sequences. Cache files survive deletion of the rendered output, so iterating on post-processing or frontmatter shape doesn't trigger fresh OCR.
+A cold full run costs a few cents (Mistral) or only GPU time (dots.* / qwen3-vl). Warm re-runs are free.
 
-A cold full run costs a few cents (Mistral) or only GPU time (dots.ocr). Results cache to `<output>/.cache/`; warm re-runs are free.
+### Multi-provider GPU orchestration
 
-## The preprocess hook
+The two `dots-*` profiles and `qwen3-vl-8b` all sit on a 20 GB GPU and **cannot be loaded simultaneously**. To run them on the same machine:
+
+1. Start vLLM with `dots.ocr` → `runOCRForExamples --providers dots-1.0`
+2. Stop vLLM, start with `dots.mocr` → `runOCRForExamples --providers dots-mocr`
+3. Stop vLLM (frees GPU). Ollama auto-loads → `runOCRForExamples --providers qwen3-vl-8b`
+4. `runOCRForExamples --providers mistral` — no GPU needed, can run any time
+
+Cache files for each provider are independent, so the swap dance only happens on cold runs.
+
+### Golden samples
+
+`examples/golden_samples/<fixture>/pages/000_page.md` is a hand-curated reference transcription for select fixtures, used as ground truth when evaluating providers. `notes.md` next to it captures visual observations OCR can't infer (page layout, hard cases, illustration content).
+
+## Post-processing hooks
 
 `hook_preprocess_page` runs per page after frontmatter is added, before disk write. Bundled postprocessors:
 
 - **`markdownStripInlineLatex(content: string): string`** — Mistral OCR emits inline LaTeX for superscripts, subscripts, fractions, Greek letters, and symbols (e.g. footnote markers as `$^{12}$`), which Obsidian doesn't render. This converts them to Unicode (`¹²`, `H₂O`, `α`). `examples/full.ts` wires it in.
-- **`markdownPromoteHeaderFooterToFrontmatter({ headerKey?, footerKey? })`** — factory: returns a hook that lifts the page's detected header/footer (only dots.ocr classifies these separately) into YAML frontmatter under configurable keys. **Default behavior strips them entirely** — they're never appended to the body unless you opt in. `examples/compare.ts` wires it in.
+- **`markdownPromoteHeaderFooterToFrontmatter({ headerKey?, footerKey? })`** — factory: returns a hook that lifts the page's detected header/footer (only dots.* classify these separately) into YAML frontmatter under configurable keys. **Default behavior strips them entirely** — they're never appended to the body unless you opt in. `examples/runOCRForExamples.ts` and `runOCRJob` wire it in.
 
 You can compose: chain hooks by wrapping them in a single function that calls each in turn.
 
@@ -114,8 +181,13 @@ You can compose: chain hooks by wrapping them in a single function that calls ea
 flowchart TD
     Input([Input: PDF / image / sequence]) --> Resolve["resolveInputSource<br/><i>pdfinfo, fs.globSync</i>"]
     Resolve --> Load["loadPage per page<br/><i>pdftoppm@DPI for PDFs</i><br/><i>sharp downscale if maxDim set</i>"]
-    Load --> OCR["<b>dots.ocr</b> (vLLM)<br/>or <b>Mistral</b> OCR"]
-    OCR --> FaultTol{"per-page<br/>success?"}
+    Load --> Profile{provider profile.kind}
+    Profile -->|dots-vllm| OCRdots["dots.ocr / dots.mocr<br/><i>vLLM /v1/chat/completions</i>"]
+    Profile -->|qwen-ollama| OCRqwen["Qwen3-VL HTML mode<br/><i>ollama /v1/chat/completions</i>"]
+    Profile -->|mistral| OCRmistral["mistral-ocr-latest<br/><i>hosted SDK</i>"]
+    OCRdots --> FaultTol{per-page<br/>success?}
+    OCRqwen --> FaultTol
+    OCRmistral --> FaultTol
     FaultTol -->|fail| Skip[log + skip page]
     FaultTol -->|ok| PatchImg[Patch image refs → img/]
     Skip --> PatchImg
@@ -136,37 +208,32 @@ flowchart TD
     Synth --> Write([writeOut])
 ```
 
-Network calls are labelled by provider; italicised entries are shell-outs to system binaries. Everything else is local JS. OCR responses cache as YAML under `<output>/.cache/`, prefixed by provider (`.ocr_response_dots-N-N.yaml` / `.ocr_response_mistral-*.yaml`) so the two providers can share a directory. Claude TOC/metadata results are also cached. A single failed page no longer aborts the run — it's logged, skipped, and a warning is emitted with the failed page numbers.
+Italicised entries are shell-outs to system binaries; everything else is local TS. OCR responses cache as YAML under `<output>/.cache/`, prefixed by provider id (e.g. `.ocr_response_dots-mocr-N-N.yaml`). Claude TOC/metadata results are also cached. A single failed page no longer aborts the run — it's logged, skipped, and a warning is emitted with the failed page numbers.
 
-## dots.ocr backend
+## dots.ocr / dots.mocr backend (vLLM)
 
-The default OCR backend is **[dots.ocr](https://huggingface.co/rednote-hilab/dots.ocr)** — a 3B vision-language model (1.7B LLM backbone) that does layout detection + text recognition in a single forward pass. It's self-hosted via vLLM. Mistral OCR remains available as a hosted alternative — pick via `ocr_provider`.
+[dots.ocr](https://huggingface.co/rednote-hilab/dots.ocr) is a 3B vision-language model (1.7B LLM backbone) that does layout detection + text recognition in a single forward pass. The 2026 successor [dots.mocr](https://huggingface.co/rednote-hilab/dots.mocr) is a drop-in replacement (same prompt, same output JSON schema) with reduced edit distance and better reading order in Rednote's published numbers. Both are self-hosted via vLLM.
 
-### When to use dots.ocr over Mistral
-
-| | dots.ocr | Mistral OCR |
-|---|---|---|
-| Cost | Free (self-hosted) | Per-page API cost |
-| Layout categories | Title, Section-header, Text, List-item, Caption, Footnote, Formula, Table, Picture, Page-header, Page-footer | Text + images only |
-| Image extraction | Crops bboxes from page raster (sharp) | Embedded images only |
-| Page numbers | Detected as `Page-footer`, stripped from body | Included in text |
-| Tables | Returns HTML | Plain text |
-| Formulas | Returns LaTeX | Plain text |
-| Requires GPU | Yes (~8 GB VRAM minimum) | No |
-| Accuracy (OmniDocBench EN) | 0.125 edit distance | 0.268 edit distance |
-
-Pick dots.ocr if you have a GPU available and want layout-aware output (headers, footers, tables, formulas) at no per-page cost. Stick with Mistral if you need a zero-setup hosted option.
+| | dots-1.0 | dots-mocr | qwen3-vl-8b | mistral |
+|---|---|---|---|---|
+| Cost | Free (self-hosted) | Free (self-hosted) | Free (self-hosted) | Per-page API cost |
+| Per-element bbox JSON | ✓ | ✓ | HTML with `data-bbox` | ✗ |
+| Page header/footer classified | ✓ | ✓ | ✗ at 8B | ✗ |
+| Image extraction | ✓ (per-Picture bbox) | ✓ | ✓ (wider crops) | ✓ (best framing) |
+| Tables | HTML | HTML | HTML | plain text |
+| Formulas | LaTeX | LaTeX | LaTeX | plain text |
+| Requires GPU | ~17 GB | ~17 GB | ~6 GB | None |
 
 ### Tested hardware
 
-NVIDIA RTX 4000 SFF Ada (20 GB VRAM), Ubuntu 24.04. The model occupies ~19 GB at `gpu-memory-utilization 0.90` (FP16). First page takes ~15 s while CUDA graphs warm up; steady-state at 200 DPI is ~16 s/page across a 130-page text-heavy PDF (Art of War). The previous default of 300 DPI was ~3× slower for negligible quality gain.
+NVIDIA RTX 4000 SFF Ada (20 GB VRAM), Ubuntu 24.04. dots.* occupy ~19 GB at `gpu-memory-utilization 0.90` (FP16). qwen3-vl:8b-instruct uses ~7 GB. First page on dots takes ~15 s while CUDA graphs warm up; steady-state at 200 DPI is ~16 s/page. The previous default of 300 DPI was ~3× slower for negligible quality gain.
 
 Minimum: ~8 GB VRAM with a smaller `--max-model-len`. Not tested on AMD/Metal.
 
-### vLLM setup
+### vLLM setup (one-time)
 
 ```bash
-# one-time: install uv + create venv
+# install uv + create venv
 curl -LsSf https://astral.sh/uv/install.sh | sh
 uv venv --python 3.12 /opt/dotsocr/.venv
 source /opt/dotsocr/.venv/bin/activate
@@ -175,35 +242,47 @@ source /opt/dotsocr/.venv/bin/activate
 apt-get install -y python3.12-dev build-essential
 uv pip install vllm "huggingface_hub[cli]" hf_transfer
 
-# pull weights (~4 GB)
-HF_HUB_ENABLE_HF_TRANSFER=1 hf download rednote-hilab/dots.ocr \
-  --local-dir /opt/dotsocr/model
+# pull weights (dots.ocr 1.0)
+HF_HUB_ENABLE_HF_TRANSFER=1 hf download rednote-hilab/dots.ocr  --local-dir /opt/dotsocr/model
+# pull dots.mocr (the 2026 successor; ~6 GB)
+HF_HUB_ENABLE_HF_TRANSFER=1 hf download rednote-hilab/dots.mocr --local-dir /opt/dotsmocr/model
+```
 
-# start server (bind loopback; tunnel or keep local)
+Start vLLM with one of the models (only one fits at a time):
+
+```bash
+# dots.ocr 1.0
 python -m vllm.entrypoints.openai.api_server \
-  --model /opt/dotsocr/model \
-  --served-model-name dots.ocr \
-  --host 127.0.0.1 --port 8000 \
-  --trust-remote-code \
-  --max-model-len 16384 \
-  --limit-mm-per-prompt '{"image": 1}' \
+  --model /opt/dotsocr/model --served-model-name dots.ocr \
+  --host 127.0.0.1 --port 8000 --trust-remote-code \
+  --max-model-len 16384 --limit-mm-per-prompt '{"image": 1}' \
+  --gpu-memory-utilization 0.90
+
+# dots.mocr (same flags, different model path + name)
+python -m vllm.entrypoints.openai.api_server \
+  --model /opt/dotsmocr/model --served-model-name dots.mocr \
+  --host 127.0.0.1 --port 8000 --trust-remote-code \
+  --max-model-len 16384 --limit-mm-per-prompt '{"image": 1}' \
   --gpu-memory-utilization 0.90
 ```
 
-Smoke test: `curl http://127.0.0.1:8000/v1/models` should return `{"data":[{"id":"dots.ocr",...}]}`.
+Smoke test: `curl http://127.0.0.1:8000/v1/models` should return `{"data":[{"id":"dots.ocr",...}]}` (or `dots.mocr`).
 
-Each page is rasterized to a 200 DPI JPEG (the dots.ocr authors' recommended resolution; total pixels should stay under ~11.3 MP / longest edge ≤ ~3360 px) and sent as a single image — one request per page. vLLM's `--limit-mm-per-prompt` enforces this; the model was trained on individual pages and doesn't handle multi-page input. Override via `image_options: { dpi, maxDimensionPx }` if needed.
+Each page is rasterized to a 200 DPI JPEG (the dots.ocr authors' recommended resolution; total pixels under ~11.3 MP / longest edge ≤ ~3360 px) and sent as a single image. vLLM's `--limit-mm-per-prompt` enforces single-image input; the model was trained on individual pages and doesn't handle multi-page input.
 
-### Environment
+## qwen3-vl-8b backend (ollama)
 
-```
-DOTS_OCR_BASE_URL=http://127.0.0.1:8000/v1
-DOTS_OCR_MODEL=dots.ocr
-DOTS_OCR_API_KEY=dummy          # vLLM ignores auth but the SDK requires a non-empty value
-ANTHROPIC_API_KEY=...           # only needed for TOC / metadata extraction
+```bash
+ollama pull qwen3-vl:8b-instruct
 ```
 
-The pipeline talks to vLLM over the standard OpenAI Chat Completions API (`/v1/chat/completions`) using the `openai` npm SDK. No custom server or protocol.
+The profile uses `qwenvl html` mode — Qwen3-VL emits HTML with `data-bbox="x1 y1 x2 y2"` attributes (coords normalized 0-1000). Our adapter parses those, crops `<img>` regions from the page raster, converts the HTML body to Markdown, and returns the same `OcrResponse` shape as dots.*.
+
+Footnote: the default `qwen3-vl:8b` tag is the **thinking** variant and will return empty `content` (everything goes to `reasoning` and runs out of `max_tokens`). Use the **`:8b-instruct`** tag — the profile already does.
+
+## Mistral OCR backend (hosted)
+
+No setup beyond `MISTRAL_API_KEY`. PDF batch mode is supported automatically — files larger than `maxSegmentMb` (default 25 MB) are split and the responses recombined. Caps around 1000 pages per document.
 
 ## Caveats
 
@@ -211,7 +290,8 @@ The pipeline talks to vLLM over the standard OpenAI Chat Completions API (`/v1/c
 - Caching is hand-rolled YAML with no TTL or invalidation. Delete `.cache/` to force a fresh run.
 - The LaTeX stripper uses KaTeX as an oracle (render to HTML, walk the HAST). Fine for footnotes, scripts, and symbols; a math-heavy textbook would likely expose gaps.
 - LLM-based TOC detection is best-effort; Zod-validated but no retry on malformed responses.
-- No automated tests; verification has been running it on real books and eyeballing the output.
-- Mistral OCR caps around 1000 pages per document.
+- No automated tests; verification has been running it on real books and eyeballing the output. The `golden_samples/` directory is a manual ground-truth reference for spot checks.
+- Mistral OCR caps around 1000 pages per document; provider tends to invent uncommon foreign-language words, so prefer dots.* for non-English content.
+- dots.* image cropping boxes per detected `Picture`, which can split adjacent illustrations into separate (or partial) crops; mistral and qwen3-vl produce wider, more inclusive image bounds.
 
 MIT.
