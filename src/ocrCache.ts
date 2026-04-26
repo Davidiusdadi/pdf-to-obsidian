@@ -62,7 +62,7 @@ function hashParams(params: Record<string, any>): string {
  */
 export function getCachePath(opts: CacheOptions): string {
 	if (isOcrCacheOptions(opts)) {
-		return path.join(opts.cacheDir, `.ocr_response-${opts.fromPage}-${opts.toPage}.yaml`)
+		return path.join(opts.cacheDir, `.ocr_response_dots-${opts.fromPage}-${opts.toPage}.yaml`)
 	} else if (isPromptCacheOptions(opts)) {
 		const hash = hashParams(opts.params)
 		return path.join(opts.cacheDir, `.prompt_${hash}.yaml`)

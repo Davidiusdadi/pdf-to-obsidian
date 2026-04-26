@@ -1,20 +1,16 @@
-import { responseFormatFromZodObject } from '@mistralai/mistralai/extra/structChat.js'
+import fs from 'node:fs'
+import sharp from 'sharp'
 
-import fs from 'fs'
-
-import { mistral } from './model/client.js'
-import { zImageAnnotation } from './types.js'
-import { ocr_model_latest, ocr_model_fallback } from './model/ocr-model-latest.js'
 import { getPdfPageCount } from './getPdfPageCount.js'
 import { readOcrCache, writeOcrCache } from './ocrCache.js'
 import { slicePdfToTemp } from './qpdf.js'
-import { getFileSize } from './getFileSize.js'
 import { pdfPage2Image, encodeImage } from './pdfPage2Image.js'
+import { dotsOcr, dotsOcrModel } from './model/dotsOcrClient.js'
+import { DOTS_OCR_PROMPT, parseDotsOcrOutput } from './model/dotsOcrPrompt.js'
+import { adaptDotsOcrToOcrResponse } from './dotsOcrAdapter.js'
+import type { OCRResponse } from './types.js'
 
-function encodePdf(pdfPath: string): string {
-	const pdfBuffer = fs.readFileSync(pdfPath)
-	return pdfBuffer.toString('base64')
-}
+export type OcrResponse = OCRResponse
 
 export interface OcrPatchOptions {
 	pdfPath: string
@@ -25,258 +21,128 @@ export interface OcrPatchOptions {
 	includeImageBase64?: boolean
 	/** If specified, enables caching to this directory */
 	cacheDir?: string
-	/** Maximum file size in MB (default: 25) */
+	/** Kept for API compatibility; ignored (single-image VLM is always per-page) */
 	maxSizeMb?: number
-	/** Maximum number of sequential pages (default: 1000) */
+	/** Kept for API compatibility; ignored (single-image VLM is always per-page) */
 	maxSeqPages?: number
-	/** Recursion depth for split operations (internal use) */
+	/** Kept for API compatibility; ignored */
 	recursionLevel?: number
 }
 
-export type OcrResponse = Awaited<ReturnType<typeof mistral.ocr.process>>
+const RETRYABLE_STATUS_CODES = [408, 409, 429, 500, 502, 503, 504]
+const RETRY_BASE_DELAY_MS = 2000
+const MAX_RETRIES = 3
+const RENDER_DPI = 300
 
-const RETRYABLE_5XX_CODES = [502, 503, 504]
-const RETRY_DELAY_MS = 2000
-
-async function sleep(ms: number): Promise<void> {
+function sleep(ms: number): Promise<void> {
 	return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-/**
- * Determines OCR strategy based on recursion level.
- * All retry/fallback logic is controlled here - easy to trace how options change.
- */
-function getStrategyForLevel(recursionLevel: number, initialMaxSeqPages: number) {
-	// Level 0: Initial attempt - large batches, no compression, latest model
-	// Level 1: First retry - medium batches (10 pages)
-	// Level 2: Second retry - small batches (4 pages)
-	// Level 3: Third retry - enable compression
-	// Level 4+: Use fallback model
-
-	let maxSeqPages: number
-	let compress: boolean
-	let modelId: string
-
-	if (recursionLevel >= 4) {
-		maxSeqPages = 1
-		compress = true
-		modelId = ocr_model_fallback.id
-	} else if (recursionLevel >= 3) {
-		maxSeqPages = 4
-		compress = false
-		modelId = ocr_model_fallback.id
-	} else if (recursionLevel >= 2) {
-		maxSeqPages = 4
-		compress = false
-		modelId = ocr_model_latest.id
-	} else if (recursionLevel >= 1) {
-		maxSeqPages = 20
-		compress = false
-		modelId = ocr_model_latest.id
-	} else {
-		maxSeqPages = 1000
-		compress = false
-		modelId = ocr_model_latest.id
-	}
-
-	// Respect user's initialMaxSeqPages
-	maxSeqPages = Math.min(maxSeqPages, initialMaxSeqPages)
-
-	return { maxSeqPages, compress, modelId }
-}
-
 export async function parsePdfOcrPatch(options: OcrPatchOptions): Promise<OcrResponse[]> {
-	const { pdfPath, fromPage, toPage, includeImageBase64 = true, cacheDir, maxSizeMb = 25, maxSeqPages: initialMaxSeqPages = 1000, recursionLevel = 0 } = options
-
-	// Get strategy based on recursion level
-	const strategy = getStrategyForLevel(recursionLevel, initialMaxSeqPages)
+	const { pdfPath, fromPage, toPage, includeImageBase64 = true, cacheDir } = options
 
 	const totalPages = getPdfPageCount(pdfPath)
 	const start = fromPage ?? 0
 	const end = toPage ?? totalPages - 1
-	const pageCount = end - start + 1
 
-	console.log(
-		`[OCR] Pages ${start}-${end} (${pageCount} pages) | recursion=${recursionLevel} | maxSeqPages=${strategy.maxSeqPages} | compress=${strategy.compress} | model=${strategy.modelId}`
-	)
-
-	// Validate page range
 	if (start < 0 || end >= totalPages || start > end) {
 		throw new Error(`Invalid page range: ${start}-${end} (PDF has ${totalPages} pages, 0-based: 0-${totalPages - 1})`)
 	}
 
-	// Check if page count exceeds limit - split if needed
-	if (pageCount > strategy.maxSeqPages) {
-		console.log(`[OCR] Pages ${start}-${end}: Splitting (${pageCount} > ${strategy.maxSeqPages})`)
-		return await splitAndRecurse(options, start, end, recursionLevel)
-	}
+	console.log(`[OCR] Pages ${start}-${end} (${end - start + 1} pages) | backend=dots.ocr model=${dotsOcrModel}`)
 
-	// Check cache first
+	const responses: OcrResponse[] = []
+	for (let p = start; p <= end; p++) {
+		responses.push(await ocrSinglePage({ pdfPath, page: p, includeImageBase64, cacheDir }))
+	}
+	return responses
+}
+
+async function ocrSinglePage(args: { pdfPath: string; page: number; includeImageBase64: boolean; cacheDir?: string }): Promise<OcrResponse> {
+	const { pdfPath, page, includeImageBase64, cacheDir } = args
+
 	if (cacheDir) {
-		const cached = readOcrCache<OcrResponse | { split: true; midPoint: number }>({ cacheDir, fromPage: start, toPage: end })
+		const cached = readOcrCache<OcrResponse>({ cacheDir, fromPage: page, toPage: page })
 		if (cached) {
-			// Check if this is a split marker
-			if ('split' in cached && cached.split === true) {
-				console.log(`[OCR] Pages ${start}-${end}: Cache indicates split at ${cached.midPoint}`)
-				return await splitAndRecurse(options, start, end, recursionLevel)
+			const pageCount = cached.pages?.length ?? 0
+			console.log(`[OCR] page ${page}: cache hit (${pageCount} pages)`)
+			for (const p of cached.pages ?? []) {
+				const preview = p.markdown?.slice(0, 100).replace(/\n/g, '\\n') ?? '(empty)'
+				console.log(`[OCR]   page.index=${p.index} preview="${preview}..."`)
 			}
-			const ocrResponse = cached as OcrResponse
-			const pageCount = ocrResponse.pages?.length ?? 0
-			console.log(`[OCR] Pages ${start}-${end}: Cache hit (${pageCount} pages)`)
-
-			// Log page contents for debugging
-			for (const page of ocrResponse.pages ?? []) {
-				const preview = page.markdown?.slice(0, 100).replace(/\n/g, '\\n') ?? '(empty)'
-				console.log(`[OCR]   page.index=${page.index} preview="${preview}..."`)
-			}
-
-			return [ocrResponse]
+			return cached
 		}
 	}
 
-	// Prepare the PDF slice
-	const tempFile = slicePdfToTemp(pdfPath, start, end, 'ocr-slice', strategy.compress)
-	const fileSize = getFileSize(tempFile)
-
-	// Check if file is too large - split if needed
-	if (fileSize.mb > maxSizeMb) {
-		console.log(`[OCR] Pages ${start}-${end}: File too large (${fileSize.mb.toFixed(2)}MB > ${maxSizeMb}MB), splitting`)
-		fs.unlinkSync(tempFile)
-
-		if (start === end) {
-			throw new Error(`Single page ${start} is too large (${fileSize.mb.toFixed(2)}MB > ${maxSizeMb}MB)`)
-		}
-
-		return await splitAndRecurse(options, start, end, recursionLevel)
-	}
-
-	// Prepare document data (JPEG for single pages, PDF for multi-page)
-	let documentData: any
-	let tempImageFile: string | null = null
-
-	if (start === end) {
-		console.log(`[OCR] Pages ${start}-${end}: Converting single page to JPEG...`)
-		tempImageFile = pdfPage2Image(tempFile)
-		const base64Image = encodeImage(tempImageFile)
-		documentData = {
-			type: 'image_url',
-			imageUrl: `data:image/jpeg;base64,${base64Image}`
-		}
-	} else {
-		const base64Pdf = encodePdf(tempFile)
-		documentData = {
-			type: 'document_url',
-			documentUrl: `data:application/pdf;base64,${base64Pdf}`
-		}
-	}
-
-	// Attempt OCR
+	const tempPdf = slicePdfToTemp(pdfPath, page, page, 'ocr-slice', false)
+	let tempImg: string | null = null
 	try {
-		console.log(`[OCR] Pages ${start}-${end}: Sending to OCR API...`)
-
-		const ocrResponse = await mistral.ocr.process({
-			model: strategy.modelId,
-			document: documentData,
-			includeImageBase64,
-			extractHeader: true,
-			extractFooter: true,
-			bboxAnnotationFormat: responseFormatFromZodObject(zImageAnnotation as any)
-		})
-
-		// Success - clean up and cache
-		cleanup(tempFile, tempImageFile)
-
-		if (cacheDir) {
-			writeOcrCache({ cacheDir, fromPage: start, toPage: end, data: ocrResponse })
+		tempImg = pdfPage2Image(tempPdf)
+		const jpegBuf = fs.readFileSync(tempImg)
+		const meta = await sharp(jpegBuf).metadata()
+		const pageWidthPx = meta.width ?? 0
+		const pageHeightPx = meta.height ?? 0
+		if (!pageWidthPx || !pageHeightPx) {
+			throw new Error(`Could not read dimensions from rasterized page ${page}`)
 		}
+		const dataUrl = `data:image/jpeg;base64,${encodeImage(tempImg)}`
 
-		const pageCount = ocrResponse.pages?.length ?? 0
-		console.log(`[OCR] Pages ${start}-${end}: Success (${pageCount} pages)`)
+		let lastErr: any
+		for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+			try {
+				console.log(`[OCR] page ${page}: sending to dots.ocr (${pageWidthPx}x${pageHeightPx}, attempt ${attempt + 1}/${MAX_RETRIES + 1})`)
+				const resp = await dotsOcr.chat.completions.create({
+					model: dotsOcrModel,
+					temperature: 0,
+					max_tokens: 16000,
+					messages: [
+						{
+							role: 'user',
+							content: [
+								{ type: 'image_url', image_url: { url: dataUrl } },
+								{ type: 'text', text: DOTS_OCR_PROMPT }
+							] as any
+						}
+					]
+				})
+				const raw = resp.choices[0]?.message?.content ?? ''
+				if (!raw) throw new Error(`dots.ocr returned empty content for page ${page}`)
+				const blocks = parseDotsOcrOutput(typeof raw === 'string' ? raw : JSON.stringify(raw))
+				const adapted = await adaptDotsOcrToOcrResponse({
+					pageIndex: page,
+					blocks,
+					pageImageJpegBuffer: jpegBuf,
+					pageWidthPx,
+					pageHeightPx,
+					dpi: RENDER_DPI,
+					includeImageBase64,
+					modelId: dotsOcrModel
+				})
 
-		// Log page contents for debugging
-		for (const page of ocrResponse.pages ?? []) {
-			const preview = page.markdown?.slice(0, 100).replace(/\n/g, '\\n') ?? '(empty)'
-			console.log(`[OCR]   page.index=${page.index} preview="${preview}..."`)
+				if (cacheDir) writeOcrCache({ cacheDir, fromPage: page, toPage: page, data: adapted })
+
+				const p = adapted.pages[0]
+				const preview = p.markdown?.slice(0, 100).replace(/\n/g, '\\n') ?? '(empty)'
+				console.log(`[OCR] page ${page}: ok (${p.markdown.length} chars, ${p.images?.length ?? 0} images) preview="${preview}..."`)
+				return adapted
+			} catch (err: any) {
+				lastErr = err
+				const status: number | undefined = err?.status ?? err?.statusCode ?? err?.response?.status
+				const msg: string = err?.message ?? String(err)
+				const transient = (status && RETRYABLE_STATUS_CODES.includes(status)) || /ECONN|ETIMEDOUT|socket|timeout|network/i.test(msg)
+				if (!transient || attempt === MAX_RETRIES) {
+					console.error(`[OCR] page ${page}: failed (status=${status}, attempt ${attempt + 1}): ${msg}`)
+					throw err
+				}
+				const delay = RETRY_BASE_DELAY_MS * (attempt + 1)
+				console.log(`[OCR] page ${page}: transient error (status=${status}, attempt ${attempt + 1}), retrying in ${delay}ms...`)
+				await sleep(delay)
+			}
 		}
-		return [ocrResponse]
-	} catch (err: any) {
-		cleanup(tempFile, tempImageFile)
-
-		const statusCode = err?.status || err?.statusCode
-
-		// Retryable 5xx - wait and retry at same level
-		if (RETRYABLE_5XX_CODES.includes(statusCode)) {
-			console.log(`[OCR] Pages ${start}-${end}: Got ${statusCode}, retrying after ${RETRY_DELAY_MS}ms...`)
-			await sleep(RETRY_DELAY_MS)
-			return await parsePdfOcrPatch(options) // Same recursion level
-		}
-
-		// 500 error - recurse to next level (which changes strategy)
-		if (statusCode === 500) {
-			console.log(`[OCR] Pages ${start}-${end}: Got 500, recursing to level ${recursionLevel + 1}`)
-
-			// // For multi-page docs, split
-			// if (start !== end) {
-			// 	return await splitAndRecurse(options, start, end, recursionLevel)
-			// }
-
-			// For single page, just recurse with higher level (changes model/compression)
-			return await parsePdfOcrPatch({ ...options, recursionLevel: recursionLevel + 1 })
-		}
-
-		// Connection errors - retry without incrementing recursion
-		if (err?.message?.includes('ConnectionError') || err?.message?.includes('socket')) {
-			console.log(`[OCR] Pages ${start}-${end}: Connection error, retrying after ${RETRY_DELAY_MS}ms...`)
-			await sleep(RETRY_DELAY_MS)
-			return await parsePdfOcrPatch(options) // Same recursion level
-		}
-
-		// Non-retryable error
-		console.error(`[OCR] Pages ${start}-${end}: Non-retryable error (${statusCode})`)
-		throw err
-	}
-}
-
-/** Split page range in half and recurse */
-async function splitAndRecurse(options: OcrPatchOptions, start: number, end: number, recursionLevel: number): Promise<OcrResponse[]> {
-	const midPoint = Math.floor((start + end) / 2)
-
-	console.log(`[OCR] Pages ${start}-${end}: Split into [${start}-${midPoint}] and [${midPoint + 1}-${end}]`)
-
-	// Cache the split decision so we always split this range on future runs
-	if (options.cacheDir) {
-		writeOcrCache({
-			cacheDir: options.cacheDir,
-			fromPage: start,
-			toPage: end,
-			data: { split: true, midPoint } as any
-		})
-	}
-
-	const firstHalf = await parsePdfOcrPatch({
-		...options,
-		fromPage: start,
-		toPage: midPoint,
-		recursionLevel: recursionLevel // not counting up to not trigger any fallback behaviors
-	})
-
-	const secondHalf = await parsePdfOcrPatch({
-		...options,
-		fromPage: midPoint + 1,
-		toPage: end,
-		recursionLevel: recursionLevel // not counting up to not trigger any fallback behaviors
-	})
-
-	return [...firstHalf, ...secondHalf]
-}
-
-/** Clean up temp files */
-function cleanup(tempFile: string | null, tempImageFile: string | null): void {
-	if (tempFile && fs.existsSync(tempFile)) {
-		fs.unlinkSync(tempFile)
-	}
-	if (tempImageFile && fs.existsSync(tempImageFile)) {
-		fs.unlinkSync(tempImageFile)
+		throw lastErr
+	} finally {
+		if (tempPdf && fs.existsSync(tempPdf)) fs.unlinkSync(tempPdf)
+		if (tempImg && fs.existsSync(tempImg)) fs.unlinkSync(tempImg)
 	}
 }
 
