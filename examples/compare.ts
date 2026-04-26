@@ -1,8 +1,9 @@
 /**
- * Compare OCR providers across all fixtures.
+ * Compare OCR providers across all fixtures via the unified `ocrProcess` entry point.
+ * Every fixture (PDF, single image, or directory of images) flows through the same pipeline.
  *
  * Usage:
- *   tsx --env-file=.env examples/compare.ts <dots|mistral> [fixture-filename] [--max-pages N] [--dpi N] [--max-dim N]
+ *   tsx --env-file=.env examples/compare.ts <dots|mistral> [fixture-name] [--max-pages N] [--dpi N] [--max-dim N]
  *
  * --dpi N        : PDF render DPI (default: 200)
  * --max-dim N    : downscale longest image edge to N pixels (default: no clamp)
@@ -14,9 +15,8 @@
 import path from 'node:path'
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { workflowPDFtoObsidianMd, markdownPromoteHeaderFooterToFrontmatter } from '../src/index.js'
-import { ocrSingleImage } from '../src/ocrSingleImage.js'
-import type { OcrProvider } from '../src/parsePdfOcr.js'
+import { ocrProcess, markdownPromoteHeaderFooterToFrontmatter } from '../src/index.js'
+import type { OcrProvider } from '../src/parseFileOcr.js'
 
 const promoteHeaderFooter = markdownPromoteHeaderFooterToFrontmatter()
 
@@ -26,7 +26,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const args = process.argv.slice(2)
 const provider = (args[0] ?? 'dots') as OcrProvider
 if (provider !== 'dots' && provider !== 'mistral') {
-	console.error('Usage: compare.ts <dots|mistral> [fixture-filename] [--max-pages N]')
+	console.error('Usage: compare.ts <dots|mistral> [fixture-name] [--max-pages N] [--dpi N] [--max-dim N]')
 	process.exit(1)
 }
 
@@ -74,7 +74,6 @@ console.log(`Output:   ${baseOutputDir}/<fixture>/${provider}/\n`)
 // --- process each fixture ---
 for (const fixture of fixtures) {
 	const isSequence = fixture.endsWith('/')
-	const isPdf = !isSequence && /\.pdf$/i.test(fixture)
 	const baseName = isSequence ? fixture.replace(/\/$/, '') : path.basename(fixture, path.extname(fixture))
 	const fixturePath = path.join(fixturesDir, isSequence ? baseName : fixture)
 
@@ -82,42 +81,24 @@ for (const fixture of fixtures) {
 	console.log(`Processing: ${fixture}`)
 
 	const fixtureOutputDir = path.join(baseOutputDir, baseName, provider)
-		const fixtureCacheDir = path.join(baseOutputDir, baseName, '.cache')
-		fs.mkdirSync(fixtureOutputDir, { recursive: true })
+	fs.mkdirSync(fixtureOutputDir, { recursive: true })
 
-		const t0 = Date.now()
-		try {
-			if (isPdf || isSequence) {
-				const result = await workflowPDFtoObsidianMd({
-					pdf: fixturePath,
-					output_dir: fixtureOutputDir,
-				output_dir_as_is: true,
-				ocr_provider: provider,
-				max_pages,
-				toc: ['generate_from_h1', 'ignore'],
-				hook_preprocess_page: promoteHeaderFooter,
-				image_options: imageOptions
-			})
-			if (result.success) {
-				console.log(`✓ ${fixture} → ${result.output_dir} (${((Date.now() - t0) / 1000).toFixed(1)}s)`)
-			} else {
-				console.error(`✗ ${fixture}: ${result.reason}`)
-			}
+	const t0 = Date.now()
+	try {
+		const result = await ocrProcess({
+			input: fixturePath,
+			output_dir: fixtureOutputDir,
+			output_dir_as_is: true,
+			ocr_provider: provider,
+			max_pages,
+			toc: ['generate_from_h1', 'ignore'],
+			hook_preprocess_page: promoteHeaderFooter,
+			image_options: imageOptions
+		})
+		if (result.success) {
+			console.log(`✓ ${fixture} → ${result.output_dir} (${((Date.now() - t0) / 1000).toFixed(1)}s)`)
 		} else {
-			const files = (await ocrSingleImage(fixturePath, { provider, cacheDir: fixtureCacheDir, imageOptions })).map(promoteHeaderFooter)
-			let mdChars = 0
-			let imgCount = 0
-			for (const file of files) {
-				if (file.type === 'markdown') {
-					const outPath = path.join(fixtureOutputDir, `${baseName}.md`)
-					fs.writeFileSync(outPath, file.content)
-					mdChars = file.content.length
-				} else {
-					fs.writeFileSync(path.join(fixtureOutputDir, file.file_name), file.content)
-					imgCount++
-				}
-			}
-			console.log(`✓ ${fixture} → ${fixtureOutputDir}/${baseName}.md (${((Date.now() - t0) / 1000).toFixed(1)}s, ${mdChars} chars, ${imgCount} images)`)
+			console.error(`✗ ${fixture}: ${result.reason}`)
 		}
 	} catch (err: any) {
 		console.error(`✗ ${fixture}: ${err.message}`)

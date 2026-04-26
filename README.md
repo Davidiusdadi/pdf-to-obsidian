@@ -5,10 +5,10 @@ Converts PDFs (or images, or image sequences) into Obsidian-flavored Markdown. P
 ## Usage
 
 ```ts
-import { workflowPDFtoObsidianMd } from 'pdf-to-obsidian'
+import { ocrProcess } from 'pdf-to-obsidian'
 
-await workflowPDFtoObsidianMd({
-  pdf: 'path/to/book.pdf',           // also accepts: a single .jpg/.png, a directory of pages, or a glob
+await ocrProcess({
+  input: 'path/to/book.pdf',         // also accepts: a single .jpg/.png, a directory of pages, or a glob
   output_dir: 'path/to/output',
   ocr_provider: 'dots',              // or 'mistral'
   toc: ['detect', 'generate_from_h1'],
@@ -18,7 +18,7 @@ await workflowPDFtoObsidianMd({
 
 | Param | Type | Default | Purpose |
 |---|---|---|---|
-| `pdf` | `string` | — | Input path: a `.pdf`, a single image, a directory of images, or a glob |
+| `input` | `string` | — | Input path: a `.pdf`, a single image, a directory of images, or a glob |
 | `output_dir` | `string?` | alongside PDF | Where to write output |
 | `ocr_provider` | `'dots' \| 'mistral'` | `'dots'` | Which OCR backend to use |
 | `toc` | `('detect' \| 'generate_from_h1' \| 'ignore')[]` | `['detect', 'generate_from_h1']` | TOC strategy chain. First match (or `'ignore'`) wins. Exhausting the chain without a match aborts. |
@@ -29,7 +29,7 @@ await workflowPDFtoObsidianMd({
 
 ### Input sources
 
-The `pdf` argument is resolved via `resolveInputSource`:
+The `input` argument is resolved via `resolveInputSource`:
 - **`*.pdf`** → rasterized via `pdftoppm` at `image_options.dpi`
 - **`*.jpg`/`*.png`** → single-page input
 - **Directory of `.jpg`/`.png` files** → image sequence (sorted alphabetically, one page each)
@@ -39,7 +39,7 @@ Image sequences run through the full workflow (TOC reconstruction, frontmatter, 
 
 The `toc` option lets you trade cost for quality: `'detect'` uses Claude to parse the book's own TOC page (best, also extracts metadata); `'generate_from_h1'` reconstructs from markdown heading markers (free, coarser); `'ignore'` proceeds without any TOC. Chain them as fallbacks, e.g. `['detect', 'generate_from_h1', 'ignore']` — try LLM, then headings, otherwise just output the pages.
 
-For simpler single-file variants, use the lower-level primitives directly (`mergeBatches`, `parseFileOcrPatch`, `ocrSingleImage`, `reconstructTocFromHeadings`, `extractIndexMd`, `markdownStripInlineLatex`, `markdownPromoteHeaderFooterToFrontmatter`). See `examples/`.
+For lower-level access, the primitives behind `ocrProcess` are also exported: `mergeBatches`, `parseFileOcrPatch`, `resolveInputSource`, `loadPage`, `reconstructTocFromHeadings`, `extractIndexMd`, `markdownStripInlineLatex`, `markdownPromoteHeaderFooterToFrontmatter`. See `examples/`.
 
 ## What you get
 

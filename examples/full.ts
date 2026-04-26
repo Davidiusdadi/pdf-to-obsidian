@@ -1,7 +1,7 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import matter from 'gray-matter'
-import { workflowPDFtoObsidianMd, markdownStripInlineLatex } from '../src/index.js'
+import { ocrProcess, markdownStripInlineLatex } from '../src/index.js'
 import type { OutputFile } from '../src/types.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -21,8 +21,8 @@ const hook_preprocess_page = async (file: OutputFile): Promise<OutputFile> => {
 	return file
 }
 
-const result = await workflowPDFtoObsidianMd({
-	pdf,
+const result = await ocrProcess({
+	input: pdf,
 	output_dir,
 	toc: ['detect', 'generate_from_h1'],
 	maxSegmentMb: 4,

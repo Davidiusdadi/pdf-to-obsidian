@@ -23,7 +23,7 @@ export interface PromoteHeaderFooterOptions {
  *   <body markdown>
  *
  * Usage:
- *   workflowPDFtoObsidianMd({ ..., hook_preprocess_page: markdownPromoteHeaderFooterToFrontmatter() })
+ *   ocrProcess({ ..., hook_preprocess_page: markdownPromoteHeaderFooterToFrontmatter() })
  *   // or with custom keys:
  *   markdownPromoteHeaderFooterToFrontmatter({ headerKey: 'page_header', footerKey: 'page_footer' })
  */

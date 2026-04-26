@@ -1,27 +1,35 @@
-import { writeOut } from '../write-out.js'
+import { writeOut } from './write-out.js'
 import fs from 'node:fs'
 import path from 'node:path'
-import { reworkPages } from '../reworkPages.js'
-import { patchImageReferencesClassic } from '../patchImageReferences.js'
-import { getPdfPageCount } from '../getPdfPageCount.js'
-import { mergeBatches } from '../mergeBatches.js'
-import { extractIndexMd, type BookMetadata } from '../extractIndexMd.js'
-import { detectToc } from '../detectToc.js'
-import { extractPageOffset } from '../extractPageOffset.js'
-import { createModel } from '../model/langchain.js'
-import type { OutputFile } from '../types.js'
-import type { OcrProvider } from '../parseFileOcr.js'
-import { resolveInputSource, type ImageLoadOptions } from '../loadFile.js'
+import { reworkPages } from './reworkPages.js'
+import { patchImageReferencesClassic } from './patchImageReferences.js'
+import { getPdfPageCount } from './getPdfPageCount.js'
+import { mergeBatches } from './mergeBatches.js'
+import { extractIndexMd, type BookMetadata } from './extractIndexMd.js'
+import { detectToc } from './detectToc.js'
+import { extractPageOffset } from './extractPageOffset.js'
+import { createModel } from './model/langchain.js'
+import type { OutputFile } from './types.js'
+import type { OcrProvider } from './parseFileOcr.js'
+import { resolveInputSource, type ImageLoadOptions } from './loadFile.js'
 import { stringify as stringifyYaml } from 'yaml'
-import { addFrontMatter } from '../addFrontMatter.js'
-import { calcPageChapterProgress, type ChapterBreadcrumb } from '../calcPageChapterProgress.js'
-import { reconstructTocFromHeadings } from '../reconstructTOC.js'
-import { cleanOutputFiles } from '../cleanOutputFiles.js'
+import { addFrontMatter } from './addFrontMatter.js'
+import { calcPageChapterProgress, type ChapterBreadcrumb } from './calcPageChapterProgress.js'
+import { reconstructTocFromHeadings } from './reconstructTOC.js'
+import { cleanOutputFiles } from './cleanOutputFiles.js'
 
 export type TocStrategy = 'detect' | 'generate_from_h1' | 'ignore'
 
-export async function workflowPDFtoObsidianMd(opts: {
-	pdf: string
+/**
+ * The single OCR processing entry point.
+ *
+ * Accepts any input — a PDF, a single image, a directory of images, or a glob —
+ * and produces a vault-style output: per-page markdown with frontmatter, optional
+ * TOC + chapter breadcrumbs, contents.md, and extracted images.
+ */
+export async function ocrProcess(opts: {
+	/** Input path: a `.pdf`, single image, directory of images, or glob pattern */
+	input: string
 	max_pages?: number
 	maxSegmentMb?: number
 	output_dir?: string
@@ -43,19 +51,19 @@ export async function workflowPDFtoObsidianMd(opts: {
 	toc?: TocStrategy[]
 	/** OCR provider to use (default: 'dots') */
 	ocr_provider?: OcrProvider
-	/** Use output_dir exactly as given, without appending the PDF filename */
+	/** Use output_dir exactly as given, without appending the input filename */
 	output_dir_as_is?: boolean
 	hook_preprocess_page?: (file: OutputFile) => Promise<OutputFile> | OutputFile
 	/** Image scaling options (DPI for PDF render, max-edge clamp). Defaults: dpi=200. */
 	image_options?: ImageLoadOptions
 }): Promise<{ success: true; output_dir: string } | { success: false; reason: string; output_dir: null }> {
-	const { pdf, max_pages, maxSegmentMb = 25, output_dir: providedOutputDir, ocr_provider, output_dir_as_is, image_options } = opts
+	const { input, max_pages, maxSegmentMb = 25, output_dir: providedOutputDir, ocr_provider, output_dir_as_is, image_options } = opts
 	const tocStrategies: TocStrategy[] = opts.toc ?? ['detect', 'generate_from_h1']
 
-	const file_name_wo_ext = path.basename(pdf, path.extname(pdf))
+	const file_name_wo_ext = path.basename(input, path.extname(input))
 
-	// Determine output directory - use provided one with filename appended, or default to PDF directory with filename
-	const output_dir = output_dir_as_is && providedOutputDir ? providedOutputDir : providedOutputDir ? path.join(providedOutputDir, file_name_wo_ext) : path.join(path.dirname(pdf), file_name_wo_ext)
+	// Determine output directory - use provided one with filename appended, or default to input directory with filename
+	const output_dir = output_dir_as_is && providedOutputDir ? providedOutputDir : providedOutputDir ? path.join(providedOutputDir, file_name_wo_ext) : path.join(path.dirname(input), file_name_wo_ext)
 	const cache_dir = path.join(output_dir, '.cache')
 	const page_output_dir = path.join(output_dir, 'pages')
 	const image_dir = path.join(output_dir, 'img')
@@ -75,7 +83,7 @@ export async function workflowPDFtoObsidianMd(opts: {
 
 	// Process input via mergeBatches (automatic segmentation)
 	let prepared = await mergeBatches({
-		source: resolveInputSource(pdf),
+		source: resolveInputSource(input),
 		cacheDir: cache_dir,
 		maxSizeMb: maxSegmentMb,
 		provider: ocr_provider,
@@ -203,7 +211,7 @@ export async function workflowPDFtoObsidianMd(opts: {
 	}
 
 	// Add frontmatter to all markdown pages
-	const pdfFileName = path.basename(pdf)
+	const pdfFileName = path.basename(input)
 	allFiles = addFrontMatter(allFiles, {
 		pdfFileName,
 		markdownDir: page_output_dir,
