@@ -5,9 +5,16 @@ export type { CreateModelOptions } from './model/langchain.js'
 export { reworkPages } from './reworkPages.js'
 export type { ReworkPagesOptions } from './reworkPages.js'
 export { workflowPDFtoObsidianMd } from './workflow/workflowPDFtoObsidianMd.js'
+export { ocrSingleImage, fetchImageOcrResponse } from './ocrSingleImage.js'
+export { parseFileOcrPatch } from './parseFileOcr.js'
+export type { OcrProvider, OcrPatchOptions, OcrResponse } from './parseFileOcr.js'
+export { resolveInputSource, getSourcePageCount, loadPage } from './loadFile.js'
+export type { InputSource, LoadedPage } from './loadFile.js'
 
 export { type OutputFile } from './types.js'
 export { markdownStripInlineLatex } from './postprocess/markdownStripInlineLatex.js'
+export { markdownPromoteHeaderFooterToFrontmatter } from './postprocess/markdownPromoteHeaderFooterToFrontmatter.js'
+export type { PromoteHeaderFooterOptions } from './postprocess/markdownPromoteHeaderFooterToFrontmatter.js'
 
 export { getPdfPageCount } from './getPdfPageCount.js'
 

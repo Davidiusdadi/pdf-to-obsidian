@@ -1,6 +1,7 @@
-import { parsePdfOcrPatch, type OcrResponse } from './parsePdfOcr.js'
+import { parseFileOcrPatch, type OcrResponse, type OcrProvider } from './parseFileOcr.js'
 import { processOCRResponse } from './processOCRResponse.js'
 import type { OutputFile } from './types.js'
+import type { InputSource, ImageLoadOptions } from './loadFile.js'
 
 /**
  * Escapes special regex characters in a string
@@ -86,8 +87,8 @@ export function prefixBatchName(files: OutputFile[], batchPrefix: string, startS
 }
 
 export interface MergeBatchesOptions {
-	/** Path to the PDF file */
-	pdfPath: string
+	/** Input source (PDF, single image, or image sequence) */
+	source: InputSource
 	/** Cache directory for OCR results */
 	cacheDir: string
 	/** Optional book title for filename generation */
@@ -96,24 +97,32 @@ export interface MergeBatchesOptions {
 	maxSizeMb?: number
 	/** Maximum number of sequential pages (default: 1000) */
 	maxSeqPages?: number
+	/** OCR provider (default: 'dots') */
+	provider?: OcrProvider
+	/** Last page to process inclusive, 0-based (default: last page) */
+	toPage?: number
+	/** Image scaling options (DPI, max-edge clamp) */
+	imageOptions?: ImageLoadOptions
 }
 
 /**
- * Processes a PDF via OCR and returns OutputFiles.
+ * Processes any input source via OCR and returns OutputFiles.
  * Automatically handles segmentation based on file size and page count limits.
  */
 export async function mergeBatches(opts: MergeBatchesOptions): Promise<OutputFile[]> {
-	const { pdfPath, cacheDir, bookTitle, maxSizeMb, maxSeqPages } = opts
+	const { source, cacheDir, bookTitle, maxSizeMb, maxSeqPages, provider, toPage, imageOptions } = opts
 
-	console.log(`Processing PDF: ${pdfPath}`)
+	console.log(`Processing source: ${source.type}`)
 
-	// OCR the entire PDF with automatic segmentation
-	const ocrResponses: OcrResponse[] = await parsePdfOcrPatch({
-		pdfPath,
+	const ocrResponses: OcrResponse[] = await parseFileOcrPatch({
+		source,
 		includeImageBase64: true,
 		cacheDir,
 		maxSizeMb,
-		maxSeqPages
+		maxSeqPages,
+		provider,
+		toPage,
+		imageOptions
 	})
 
 	// Process each OcrResponse and prefix to avoid image reference conflicts

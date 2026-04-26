@@ -10,6 +10,8 @@ import { detectToc } from '../detectToc.js'
 import { extractPageOffset } from '../extractPageOffset.js'
 import { createModel } from '../model/langchain.js'
 import type { OutputFile } from '../types.js'
+import type { OcrProvider } from '../parseFileOcr.js'
+import { resolveInputSource, type ImageLoadOptions } from '../loadFile.js'
 import { stringify as stringifyYaml } from 'yaml'
 import { addFrontMatter } from '../addFrontMatter.js'
 import { calcPageChapterProgress, type ChapterBreadcrumb } from '../calcPageChapterProgress.js'
@@ -39,15 +41,21 @@ export async function workflowPDFtoObsidianMd(opts: {
 	 * Default: `['detect', 'generate_from_h1']`.
 	 */
 	toc?: TocStrategy[]
+	/** OCR provider to use (default: 'dots') */
+	ocr_provider?: OcrProvider
+	/** Use output_dir exactly as given, without appending the PDF filename */
+	output_dir_as_is?: boolean
 	hook_preprocess_page?: (file: OutputFile) => Promise<OutputFile> | OutputFile
+	/** Image scaling options (DPI for PDF render, max-edge clamp). Defaults: dpi=200. */
+	image_options?: ImageLoadOptions
 }): Promise<{ success: true; output_dir: string } | { success: false; reason: string; output_dir: null }> {
-	const { pdf, max_pages, maxSegmentMb = 25, output_dir: providedOutputDir } = opts
+	const { pdf, max_pages, maxSegmentMb = 25, output_dir: providedOutputDir, ocr_provider, output_dir_as_is, image_options } = opts
 	const tocStrategies: TocStrategy[] = opts.toc ?? ['detect', 'generate_from_h1']
 
 	const file_name_wo_ext = path.basename(pdf, path.extname(pdf))
 
 	// Determine output directory - use provided one with filename appended, or default to PDF directory with filename
-	const output_dir = providedOutputDir ? path.join(providedOutputDir, file_name_wo_ext) : path.join(path.dirname(pdf), file_name_wo_ext)
+	const output_dir = output_dir_as_is && providedOutputDir ? providedOutputDir : providedOutputDir ? path.join(providedOutputDir, file_name_wo_ext) : path.join(path.dirname(pdf), file_name_wo_ext)
 	const cache_dir = path.join(output_dir, '.cache')
 	const page_output_dir = path.join(output_dir, 'pages')
 	const image_dir = path.join(output_dir, 'img')
@@ -65,11 +73,14 @@ export async function workflowPDFtoObsidianMd(opts: {
 	console.log('Cleaning previous output files...')
 	cleanOutputFiles(output_dir, ['pages', 'img'])
 
-	// Process PDF using mergeBatches (automatic segmentation)
+	// Process input via mergeBatches (automatic segmentation)
 	let prepared = await mergeBatches({
-		pdfPath: pdf,
+		source: resolveInputSource(pdf),
 		cacheDir: cache_dir,
-		maxSizeMb: maxSegmentMb
+		maxSizeMb: maxSegmentMb,
+		provider: ocr_provider,
+		toPage: max_pages !== undefined ? max_pages - 1 : undefined,
+		imageOptions: image_options
 	})
 
 	// mv markdown files to ./pages (use relative path)
