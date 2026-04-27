@@ -5,7 +5,7 @@ next_page: ""
 ---
 
 Über die Tricks künstlicher Intelligenz
-![asset-img-batch-0-img-p0-0-52f431da.jpeg](asset-img-batch-0-img-p0-0-52f431da.jpeg)
+![asset-img-batch-0-img-p0-0-52f431da.jpeg](../img/asset-img-batch-0-img-p0-0-52f431da.jpeg)
 ICH traf einen alten Freund. Er ist Produzent und hat eine Medienfirma, zusammen mit zwei Kompagnons. Einer der Mitinhaber war auf einem Branchentreffen, irgendwo in Frankreich. Nun wollte der Kompagnon allen in der Firma berichten, wie es so war beim Branchentreffen und was geschäftlich dabei herausgekommen ist. Zu diesem Zweck gab es eine Videokonferenz, denn die Firma hat mehrere Büros.
 
 »Er hat vor der Kamera gesessen und etliche Minuten gesprochen«, erzählte der Freund. »Es war unterhaltsam. Er antwortete auf Fragen. Ich sollte vielleicht erwähnen, dass wir uns seit einer Ewigkeit kennen. Wir kennen uns wirklich gut. Am Ende seines Vortrages hat er dann überraschend gesagt, dass er leider gar nicht mein Mitinhaber sei. Der hätte nämlich gerade was anderes zu tun. Er sei eine künstliche Intelligenz, eine Simulation. Danach verabschiedete er sich freundlich.«

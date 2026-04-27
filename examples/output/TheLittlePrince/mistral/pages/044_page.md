@@ -17,7 +17,7 @@ It was then that the fox appeared.
 
 "I am right here," the voice said, "under the apple tree."
 
-![asset-img-batch-0-img-26-091f2f09.jpeg](asset-img-batch-0-img-26-091f2f09.jpeg)
+![asset-img-batch-0-img-26-091f2f09.jpeg](../img/asset-img-batch-0-img-26-091f2f09.jpeg)
 
 "Who are you?" asked the little prince, and added, "You are very pretty to look at."
 

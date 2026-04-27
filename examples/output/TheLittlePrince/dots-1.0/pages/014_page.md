@@ -9,7 +9,7 @@ footer: "15"
 ---
 
 
-![asset-img-batch-14-img-p14-0-efff6d7e.jpeg](asset-img-batch-14-img-p14-0-efff6d7e.jpeg)
+![asset-img-batch-14-img-p14-0-efff6d7e.jpeg](../img/asset-img-batch-14-img-p14-0-efff6d7e.jpeg)
 
 Perhaps you will ask me, "Why are there no other drawing in this book as magnificent and impressive as this drawing of the baobabs?"
 

@@ -11,7 +11,7 @@ He found himself in the neighborhood of the asteroids 325, 326, 327, 328, 329, a
 
 The first of them was inhabited by a king. Clad in royal purple and ermine, he was seated upon a throne which was at the same time both simple and majestic.
 
-![asset-img-batch-22-img-p22-0-4890f27b.jpeg](asset-img-batch-22-img-p22-0-4890f27b.jpeg)
+![asset-img-batch-22-img-p22-0-4890f27b.jpeg](../img/asset-img-batch-22-img-p22-0-4890f27b.jpeg)
 
 "Ah! Here is a subject," exclaimed the king, when he saw the little prince coming.
 

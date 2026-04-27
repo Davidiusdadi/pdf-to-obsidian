@@ -4,7 +4,7 @@ previous_page: "[000_page.md](./000_page.md)"
 next_page: "[002_page.md](./002_page.md)"
 ---
 
-![asset-img-batch-1-img-p1-0-73d804b7.jpeg](asset-img-batch-1-img-p1-0-73d804b7.jpeg)
+![asset-img-batch-1-img-p1-0-73d804b7.jpeg](../img/asset-img-batch-1-img-p1-0-73d804b7.jpeg)
 
 ## ANTOINE DE SAINT EXUPERY
 
@@ -18,5 +18,5 @@ When World War II broke out, Saint-Exupéry rejoined the French Air Force. After
 
 Shortly after completing the book, Saint-Exupéry finally got his wish. He returned to North Africa to fly a warplane for his country. On July 31, 1944, Saint-Exupéry took off on a mission. Sadly, he was never heard from again.
 
-![asset-img-batch-1-img-p1-1-350706fa.jpeg](asset-img-batch-1-img-p1-1-350706fa.jpeg)
+![asset-img-batch-1-img-p1-1-350706fa.jpeg](../img/asset-img-batch-1-img-p1-1-350706fa.jpeg)
 Saint-Exupery's experiences flying would inspire his most famout book, "The Little Prince."

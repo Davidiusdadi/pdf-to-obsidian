@@ -7,4 +7,4 @@ breadcrumb:
   - (2/14)
 ---
 
-![asset-img-batch-7-img-p7-0-307adc3d.jpeg](asset-img-batch-7-img-p7-0-307adc3d.jpeg)
+![asset-img-batch-7-img-p7-0-307adc3d.jpeg](../img/asset-img-batch-7-img-p7-0-307adc3d.jpeg)

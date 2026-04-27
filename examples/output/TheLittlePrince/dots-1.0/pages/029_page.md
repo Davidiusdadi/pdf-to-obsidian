@@ -12,7 +12,7 @@ footer: "30"
 
 The fourth planet belonged to a businessman. This man was so much occupied that he did not even raise his head at the little prince's arrival.
 
-![asset-img-batch-29-img-p29-0-20a3c15f.jpeg](asset-img-batch-29-img-p29-0-20a3c15f.jpeg)
+![asset-img-batch-29-img-p29-0-20a3c15f.jpeg](../img/asset-img-batch-29-img-p29-0-20a3c15f.jpeg)
 
 "Good morning," the little prince said to him. "Your cigarette has gone out."
 

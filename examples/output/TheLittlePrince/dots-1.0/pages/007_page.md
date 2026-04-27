@@ -9,7 +9,7 @@ footer: "8"
 ---
 
 
-![asset-img-batch-7-img-p7-0-b4950b62.jpeg](asset-img-batch-7-img-p7-0-b4950b62.jpeg)
+![asset-img-batch-7-img-p7-0-b4950b62.jpeg](../img/asset-img-batch-7-img-p7-0-b4950b62.jpeg)
 
 But it was rejected too, just like the others.
 
@@ -18,7 +18,7 @@ But it was rejected too, just like the others.
 By this time my patience was exhausted, because I was in a hurry to start taking my engine apart. So I
 tossed off this drawing.
 
-![asset-img-batch-7-img-p7-1-b79445c8.jpeg](asset-img-batch-7-img-p7-1-b79445c8.jpeg)
+![asset-img-batch-7-img-p7-1-b79445c8.jpeg](../img/asset-img-batch-7-img-p7-1-b79445c8.jpeg)
 
 And I threw out an explanation with it.
 

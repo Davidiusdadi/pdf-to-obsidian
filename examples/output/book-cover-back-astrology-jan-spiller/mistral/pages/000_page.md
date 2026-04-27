@@ -18,6 +18,6 @@ JAN SPILLER is a worldwide leader in astrology. She teaches regularly at New Age
 
 Visit our website at www.bantamdell.com and the author at www.janspiller.com.
 
-![asset-img-batch-0-img-0-b22f7e8b.jpeg](asset-img-batch-0-img-0-b22f7e8b.jpeg)
+![asset-img-batch-0-img-0-b22f7e8b.jpeg](../img/asset-img-batch-0-img-0-b22f7e8b.jpeg)
 
-![asset-img-batch-0-img-1-9d8b8940.jpeg](asset-img-batch-0-img-1-9d8b8940.jpeg)
+![asset-img-batch-0-img-1-9d8b8940.jpeg](../img/asset-img-batch-0-img-1-9d8b8940.jpeg)

@@ -7,7 +7,7 @@ breadcrumb:
   - (62/62)
 ---
 
-![asset-img-batch-0-img-31-6f0bedf2.jpeg](asset-img-batch-0-img-31-6f0bedf2.jpeg)
+![asset-img-batch-0-img-31-6f0bedf2.jpeg](../img/asset-img-batch-0-img-31-6f0bedf2.jpeg)
 
 This is, to me, the loveliest and saddest landscape in the world. It is the same as that on the preceding page, but I have drawn it again to impress it on your memory. It is here that the little prince appeared on Earth, and disappeared.
 

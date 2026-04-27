@@ -14,7 +14,7 @@ came upon a road. And all roads lead to the abodes of men.
 
 He was standing before a garden, all a-bloom with roses.
 
-![asset-img-batch-43-img-p43-0-f05d07a1.jpeg](asset-img-batch-43-img-p43-0-f05d07a1.jpeg)
+![asset-img-batch-43-img-p43-0-f05d07a1.jpeg](../img/asset-img-batch-43-img-p43-0-f05d07a1.jpeg)
 
 "Good morning," said the roses.
 

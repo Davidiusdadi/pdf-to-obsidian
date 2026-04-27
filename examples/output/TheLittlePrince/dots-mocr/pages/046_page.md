@@ -6,7 +6,7 @@ footer: "47"
 ---
 
 
-![asset-img-batch-46-img-p46-0-7a0748c9.jpeg](asset-img-batch-46-img-p46-0-7a0748c9.jpeg)
+![asset-img-batch-46-img-p46-0-7a0748c9.jpeg](../img/asset-img-batch-46-img-p46-0-7a0748c9.jpeg)
 
 "Please--tame me!" he said.
 

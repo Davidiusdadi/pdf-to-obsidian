@@ -20,11 +20,11 @@ Astrologer Jan Spiller shows you the key to discovering your hidden talents, you
 
 JAN SPILLER is a worldwide leader in astrology. She teaches regularly at New Age and astrology conferences and is the author of Cosmic Love, New Moon Astrology, Astrology for the Soul, and co-author of Spiritual Astrology. She lives in New York City and Charleston, South Carolina.
 
-![asset-img-batch-0-img-p0-0-fa079a80.jpeg](asset-img-batch-0-img-p0-0-fa079a80.jpeg)
+![asset-img-batch-0-img-p0-0-fa079a80.jpeg](../img/asset-img-batch-0-img-p0-0-fa079a80.jpeg)
 
 Visit our website at www.bantamdell.com and the author at www.janspiller.com.
 
-![asset-img-batch-0-img-p0-1-908fbb84.jpeg](asset-img-batch-0-img-p0-1-908fbb84.jpeg)
+![asset-img-batch-0-img-p0-1-908fbb84.jpeg](../img/asset-img-batch-0-img-p0-1-908fbb84.jpeg)
 
 US $20.00 / $23.00 CAN
 

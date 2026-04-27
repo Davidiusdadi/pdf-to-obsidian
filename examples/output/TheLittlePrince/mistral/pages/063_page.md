@@ -9,7 +9,7 @@ breadcrumb:
 
 April 6, 2004
 
-![asset-img-batch-0-img-32-655af6b5.jpeg](asset-img-batch-0-img-32-655af6b5.jpeg)
+![asset-img-batch-0-img-32-655af6b5.jpeg](../img/asset-img-batch-0-img-32-655af6b5.jpeg)
 
 # Wreck Proves To Be Saint-Exupery's P-38
 

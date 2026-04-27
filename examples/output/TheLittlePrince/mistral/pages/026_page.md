@@ -11,7 +11,7 @@ breadcrumb:
 
 The second planet was inhabited by a conceited man.
 
-![asset-img-batch-0-img-19-045c9682.jpeg](asset-img-batch-0-img-19-045c9682.jpeg)
+![asset-img-batch-0-img-19-045c9682.jpeg](../img/asset-img-batch-0-img-19-045c9682.jpeg)
 
 "Ah! Ah! I am about to receive a visit from an admirer!" he exclaimed from afar, when he first saw the little prince coming.
 

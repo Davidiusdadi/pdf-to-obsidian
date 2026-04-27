@@ -4,4 +4,4 @@ previous_page: ""
 next_page: ""
 ---
 
-![asset-img-batch-0-img-p0-0-632c9365.jpeg](asset-img-batch-0-img-p0-0-632c9365.jpeg)
+![asset-img-batch-0-img-p0-0-632c9365.jpeg](../img/asset-img-batch-0-img-p0-0-632c9365.jpeg)

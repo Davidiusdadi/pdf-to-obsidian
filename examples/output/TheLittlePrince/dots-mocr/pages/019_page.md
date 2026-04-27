@@ -10,7 +10,7 @@ footer: "20"
 
 And the little prince, completely abashed, went to look for a sprinkling-can of fresh water. So, he tended the flower.
 
-![asset-img-batch-19-img-p19-0-019779fa.jpeg](asset-img-batch-19-img-p19-0-019779fa.jpeg)
+![asset-img-batch-19-img-p19-0-019779fa.jpeg](../img/asset-img-batch-19-img-p19-0-019779fa.jpeg)
 
 So, too, she began very quickly to torment him with her vanity--which was, if the truth be known, a little difficult to deal with. One day, for instance, when she was speaking of her four thorns, she said to the little prince:
 

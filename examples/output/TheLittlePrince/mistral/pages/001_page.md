@@ -13,7 +13,7 @@ air mail pilot flying
 Northern Africa in
 the 1920s.
 
-![asset-img-batch-0-img-1-ee9c6a63.jpeg](asset-img-batch-0-img-1-ee9c6a63.jpeg)
+![asset-img-batch-0-img-1-ee9c6a63.jpeg](../img/asset-img-batch-0-img-1-ee9c6a63.jpeg)
 
 # ANTOINE DE SAINT EXUPERY
 
@@ -25,7 +25,7 @@ For Saint-Exupéry, it was a grand adventure - one with dangers lurking at every
 
 When World War II broke out, Saint-Exupéry rejoined the French Air Force. After Nazi troops overtook France in 1940, Saint-Exupéry fled to the United States. He had hoped to join the U. S. war effort as a fighter pilot, but was dismissed because of his age. To console himself, he drew upon his experiences over the Saharan desert to write and illustrate what would become his most famous book, The Little Prince (1943). Mystical and enchanting, this small book has fascinated both children and adults for decades. In the book, a pilot is stranded in the midst of the Sahara where he meets a tiny prince from another world traveling the universe in order to understand life. In the book, the little prince discovers the true meaning of life. At the end of his conversation with the Little Prince, the aviator manages to fix his plane and both he and the little prince continue on their journeys.
 
-![asset-img-batch-0-img-2-dbf272f4.jpeg](asset-img-batch-0-img-2-dbf272f4.jpeg)
+![asset-img-batch-0-img-2-dbf272f4.jpeg](../img/asset-img-batch-0-img-2-dbf272f4.jpeg)
 Saint-Exupery's experiences flying would inspire his most famout book, "The Little Prince."
 
 Shortly after completing the book, Saint-Exupéry finally got his wish. He returned to North Africa to fly a warplane for his country. On July 31, 1944, Saint-Exupéry took off on a mission. Sadly, he was never heard from again.

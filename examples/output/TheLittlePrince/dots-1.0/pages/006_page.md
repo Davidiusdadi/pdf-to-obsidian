@@ -28,7 +28,7 @@ of the boa constrictor from the outside. And I was astounded to hear the little 
 
 So then I made a drawing.
 
-![asset-img-batch-6-img-p6-0-9fa48f0e.jpeg](asset-img-batch-6-img-p6-0-9fa48f0e.jpeg)
+![asset-img-batch-6-img-p6-0-9fa48f0e.jpeg](../img/asset-img-batch-6-img-p6-0-9fa48f0e.jpeg)
 
 He looked at it carefully, then he said:
 
@@ -36,7 +36,7 @@ He looked at it carefully, then he said:
 
 So I made another drawing.
 
-![asset-img-batch-6-img-p6-1-1b368dd4.jpeg](asset-img-batch-6-img-p6-1-1b368dd4.jpeg)
+![asset-img-batch-6-img-p6-1-1b368dd4.jpeg](../img/asset-img-batch-6-img-p6-1-1b368dd4.jpeg)
 
 My friend smiled gently and indulgently.
 

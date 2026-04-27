@@ -46,4 +46,4 @@ Matratzen im Studio, wir ackern hier heht
 
 abgestürzt
 
-![asset-img-batch-0-img-p0-0-db142319.jpeg](asset-img-batch-0-img-p0-0-db142319.jpeg)
+![asset-img-batch-0-img-p0-0-db142319.jpeg](../img/asset-img-batch-0-img-p0-0-db142319.jpeg)

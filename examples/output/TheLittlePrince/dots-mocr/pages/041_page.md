@@ -9,7 +9,7 @@ footer: "42"
 
 The little prince crossed the desert and met with only one flower. It was a flower with three petals, a flower of no account at all.
 
-![asset-img-batch-41-img-p41-0-e358668c.jpeg](asset-img-batch-41-img-p41-0-e358668c.jpeg)
+![asset-img-batch-41-img-p41-0-e358668c.jpeg](../img/asset-img-batch-41-img-p41-0-e358668c.jpeg)
 
 "Good morning," said the little prince.
 

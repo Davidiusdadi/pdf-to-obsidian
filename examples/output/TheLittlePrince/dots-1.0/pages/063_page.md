@@ -11,7 +11,7 @@ footer: "64"
 
 April 6, 2004
 
-![asset-img-batch-63-img-p63-0-0b8de614.jpeg](asset-img-batch-63-img-p63-0-0b8de614.jpeg)
+![asset-img-batch-63-img-p63-0-0b8de614.jpeg](../img/asset-img-batch-63-img-p63-0-0b8de614.jpeg)
 
 ## Wreck Proves To Be Saint-Exupery's P-38
 

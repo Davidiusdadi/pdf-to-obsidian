@@ -22,7 +22,7 @@ The first night, then, I went to sleep on the sand, a thousand miles from any hu
 
 I jumped to my feet, completely thunderstruck. I blinked my eyes hard. I looked carefully all around me. And I saw a most extraordinary small person, who stood there examining me with great seriousness. Here you may see the best portrait that, later, I was able to make of him. But my drawing is certainly very much less charming than its model.
 
-![asset-img-batch-5-img-p5-0-72571f41.jpeg](asset-img-batch-5-img-p5-0-72571f41.jpeg)
+![asset-img-batch-5-img-p5-0-72571f41.jpeg](../img/asset-img-batch-5-img-p5-0-72571f41.jpeg)
 
 That, however, is not my fault. The grown-ups discouraged me in my painter's career when I was six years old, and I never learned to draw anything, except boas from the outside and boas from the inside.
 

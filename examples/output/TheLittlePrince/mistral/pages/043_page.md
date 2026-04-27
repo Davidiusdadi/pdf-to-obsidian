@@ -15,7 +15,7 @@ But it happened that after walking for a long time through sand, and rocks, and 
 
 He was standing before a garden, all a-bloom with roses.
 
-![asset-img-batch-0-img-25-2823a45f.jpeg](asset-img-batch-0-img-25-2823a45f.jpeg)
+![asset-img-batch-0-img-25-2823a45f.jpeg](../img/asset-img-batch-0-img-25-2823a45f.jpeg)
 
 "Good morning," said the roses.
 

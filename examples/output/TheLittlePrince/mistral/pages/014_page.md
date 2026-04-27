@@ -7,7 +7,7 @@ breadcrumb:
   - (14/62)
 ---
 
-![asset-img-batch-0-img-15-86f8e62b.jpeg](asset-img-batch-0-img-15-86f8e62b.jpeg)
+![asset-img-batch-0-img-15-86f8e62b.jpeg](../img/asset-img-batch-0-img-15-86f8e62b.jpeg)
 
 Perhaps you will ask me, "Why are there no other drawing in this book as magnificent and impressive as this drawing of the baobabs?"
 

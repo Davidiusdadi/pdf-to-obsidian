@@ -7,7 +7,7 @@ breadcrumb:
   - (46/62)
 ---
 
-![asset-img-batch-0-img-27-7f3a1cfc.jpeg](asset-img-batch-0-img-27-7f3a1cfc.jpeg)
+![asset-img-batch-0-img-27-7f3a1cfc.jpeg](../img/asset-img-batch-0-img-27-7f3a1cfc.jpeg)
 
 "Please--tame me!" he said.
 

@@ -19,7 +19,7 @@ The well that we had come to was not like the wells of the Sahara. The wells of 
 
 He laughed, touched the rope, and set the pulley to working. And the pulley moaned, like an old weathervane which the wind has long since forgotten.
 
-![asset-img-batch-52-img-p52-0-02636a10.jpeg](asset-img-batch-52-img-p52-0-02636a10.jpeg)
+![asset-img-batch-52-img-p52-0-02636a10.jpeg](../img/asset-img-batch-52-img-p52-0-02636a10.jpeg)
 
 "Do you hear?" said the little prince. "We have wakened the well, and it is singing . . ."
 

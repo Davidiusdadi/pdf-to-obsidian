@@ -6,7 +6,7 @@ footer: "63"
 ---
 
 
-![asset-img-batch-62-img-p62-0-f5e638fd.jpeg](asset-img-batch-62-img-p62-0-f5e638fd.jpeg)
+![asset-img-batch-62-img-p62-0-f5e638fd.jpeg](../img/asset-img-batch-62-img-p62-0-f5e638fd.jpeg)
 
 This is, to me, the loveliest and saddest landscape in the world. It is the same as that on the preceding page, but I have drawn it again to impress it on your memory. It is here that the little prince appeared on Earth, and disappeared.
 

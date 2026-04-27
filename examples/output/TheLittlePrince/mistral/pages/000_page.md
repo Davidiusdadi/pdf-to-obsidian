@@ -7,7 +7,7 @@ breadcrumb:
   - (1/1)
 ---
 
-![asset-img-batch-0-img-0-d2f5d1ba.jpeg](asset-img-batch-0-img-0-d2f5d1ba.jpeg)
+![asset-img-batch-0-img-0-d2f5d1ba.jpeg](../img/asset-img-batch-0-img-0-d2f5d1ba.jpeg)
 
 # The Little Prince
 

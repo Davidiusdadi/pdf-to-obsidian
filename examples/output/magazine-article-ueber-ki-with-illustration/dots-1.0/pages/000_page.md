@@ -8,7 +8,7 @@ footer: Illustration Martin Fengel
 
 ## Über die Tricks künstlicher Intelligenz
 
-![asset-img-batch-0-img-p0-0-a2297e20.jpeg](asset-img-batch-0-img-p0-0-a2297e20.jpeg)
+![asset-img-batch-0-img-p0-0-a2297e20.jpeg](../img/asset-img-batch-0-img-p0-0-a2297e20.jpeg)
 
 ICH traf einen alten Freund. Er ist Produzent und hat eine Medienfirma, zusammen mit zwei Kompagnons. Einer der Mitinhaber war auf einem Branchentreffen, irgendwo in Frankreich. Nun wollte der Kompagnon allen in der Firma berichten, wie es so war beim Branchentreffen und was geschäftlich dabei herausgekommen ist. Zu diesem Zweck gab es eine Videokonferenz, denn die Firma hat mehrere Büros.
 

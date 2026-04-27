@@ -4,7 +4,7 @@ previous_page: "[020_page.md](./020_page.md)"
 next_page: "[022_page.md](./022_page.md)"
 ---
 
-![asset-img-batch-21-img-p21-0-1cdef78b.jpeg](asset-img-batch-21-img-p21-0-1cdef78b.jpeg)
+![asset-img-batch-21-img-p21-0-1cdef78b.jpeg](../img/asset-img-batch-21-img-p21-0-1cdef78b.jpeg)
 
 I believe that for his escape he took advantage of the migration of a flock of wild birds. On the morning of his departure he put his planet in perfect order. He carefully cleaned out his active volcanoes. He possessed two active volcanoes; and they were very convenient for heating his breakfast in the morning. He also had one volcano that was extinct. But, as he said, "One never knows!" So he cleaned out the extinct volcano, too. If they are well cleaned out, volcanoes burn slowly and steadily, without any eruptions. Volcanic eruptions are like fires in a chimney.
 
@@ -40,4 +40,4 @@ And, naively, she showed her four thorns. Then she added:
 
 For she did not want him to see her crying. She was such a proud flower . . .
 
-![asset-img-batch-21-img-p21-1-5bd21bf4.jpeg](asset-img-batch-21-img-p21-1-5bd21bf4.jpeg)
+![asset-img-batch-21-img-p21-1-5bd21bf4.jpeg](../img/asset-img-batch-21-img-p21-1-5bd21bf4.jpeg)

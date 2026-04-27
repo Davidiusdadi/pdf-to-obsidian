@@ -12,7 +12,7 @@ footer: "27"
 
 The second planet was inhabited by a conceited man.
 
-![asset-img-batch-26-img-p26-0-508a48c5.jpeg](asset-img-batch-26-img-p26-0-508a48c5.jpeg)
+![asset-img-batch-26-img-p26-0-508a48c5.jpeg](../img/asset-img-batch-26-img-p26-0-508a48c5.jpeg)
 
 "Ah! Ah! I am about to receive a visit from an admirer!" he exclaimed from afar, when he first saw the little prince coming.
 

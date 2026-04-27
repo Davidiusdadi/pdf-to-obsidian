@@ -9,7 +9,7 @@ footer: "1"
 ---
 
 
-![asset-img-batch-0-img-p0-0-61ada4f1.jpeg](asset-img-batch-0-img-p0-0-61ada4f1.jpeg)
+![asset-img-batch-0-img-p0-0-61ada4f1.jpeg](../img/asset-img-batch-0-img-p0-0-61ada4f1.jpeg)
 
 # The Little Prince
 

@@ -15,7 +15,7 @@ The shrub soon stopped growing, and began to get ready to produce a flower. The 
 
 Then one morning, exactly at sunrise, she suddenly showed herself.
 
-![asset-img-batch-0-img-16-7ee3a8a5.jpeg](asset-img-batch-0-img-16-7ee3a8a5.jpeg)
+![asset-img-batch-0-img-16-7ee3a8a5.jpeg](../img/asset-img-batch-0-img-16-7ee3a8a5.jpeg)
 
 And, after working with all this painstaking precision, she yawned and said:
 

@@ -25,7 +25,7 @@ The idea of the herd of elephants made the little prince laugh.
 
 "We would have to put them one on top of the other," he said.
 
-![asset-img-batch-12-img-p12-0-1af71e60.jpeg](asset-img-batch-12-img-p12-0-1af71e60.jpeg)
+![asset-img-batch-12-img-p12-0-1af71e60.jpeg](../img/asset-img-batch-12-img-p12-0-1af71e60.jpeg)
 
 But he made a wise comment:
 

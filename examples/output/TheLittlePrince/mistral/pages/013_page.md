@@ -7,7 +7,7 @@ breadcrumb:
   - (13/62)
 ---
 
-![asset-img-batch-0-img-14-11133975.jpeg](asset-img-batch-0-img-14-11133975.jpeg)
+![asset-img-batch-0-img-14-11133975.jpeg](../img/asset-img-batch-0-img-14-11133975.jpeg)
 
 Now there were some terrible seeds on the planet that was the home of the little prince; and these were the seeds of the baobab. The soil of that planet was infested with them. A baobab is something you will never, never be able to get rid of if you attend to it too late. It spreads over the entire planet. It bores clear through it with its roots. And if the planet is too small, and the baobabs are too many, they split it in pieces . . .
 

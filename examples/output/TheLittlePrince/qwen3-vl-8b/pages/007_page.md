@@ -4,13 +4,13 @@ previous_page: "[006_page.md](./006_page.md)"
 next_page: "[008_page.md](./008_page.md)"
 ---
 
-![asset-img-batch-7-img-p7-0-9555687d.jpeg](asset-img-batch-7-img-p7-0-9555687d.jpeg)
+![asset-img-batch-7-img-p7-0-9555687d.jpeg](../img/asset-img-batch-7-img-p7-0-9555687d.jpeg)
 But it was rejected too, just like the others.
 
 "This one is too old. I want a sheep that will live a long time."
 
 By this time my patience was exhausted, because I was in a hurry to start taking my engine apart. So I tossed off this drawing.
-![asset-img-batch-7-img-p7-1-1402ea4e.jpeg](asset-img-batch-7-img-p7-1-1402ea4e.jpeg)
+![asset-img-batch-7-img-p7-1-1402ea4e.jpeg](../img/asset-img-batch-7-img-p7-1-1402ea4e.jpeg)
 And I threw out an explanation with it.
 
 "This is only his box. The sheep you asked for is inside."

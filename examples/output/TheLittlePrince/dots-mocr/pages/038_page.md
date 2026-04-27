@@ -13,6 +13,6 @@ The grown-ups, to be sure, will not believe you when you tell them that. They im
 
 When the little prince arrived on the Earth, he was very much surprised not to see any people. He was beginning to be afraid he had come to the wrong planet, when a coil of gold, the color of the moonlight, flashed across the sand.
 
-![asset-img-batch-38-img-p38-0-d61237ec.jpeg](asset-img-batch-38-img-p38-0-d61237ec.jpeg)
+![asset-img-batch-38-img-p38-0-d61237ec.jpeg](../img/asset-img-batch-38-img-p38-0-d61237ec.jpeg)
 
 "Good evening," said the little prince courteously.

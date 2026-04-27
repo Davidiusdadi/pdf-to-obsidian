@@ -4,4 +4,4 @@ previous_page: "[015_page.md](./015_page.md)"
 next_page: "[017_page.md](./017_page.md)"
 ---
 
-![asset-img-batch-16-img-p16-0-6d15660f.jpeg](asset-img-batch-16-img-p16-0-6d15660f.jpeg)
+![asset-img-batch-16-img-p16-0-6d15660f.jpeg](../img/asset-img-batch-16-img-p16-0-6d15660f.jpeg)

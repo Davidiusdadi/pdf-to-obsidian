@@ -7,7 +7,7 @@ breadcrumb:
   - (7/62)
 ---
 
-![asset-img-batch-0-img-9-d9f5a1f5.jpeg](asset-img-batch-0-img-9-d9f5a1f5.jpeg)
+![asset-img-batch-0-img-9-d9f5a1f5.jpeg](../img/asset-img-batch-0-img-9-d9f5a1f5.jpeg)
 
 But it was rejected too, just like the others.
 
@@ -15,7 +15,7 @@ But it was rejected too, just like the others.
 
 By this time my patience was exhausted, because I was in a hurry to start taking my engine apart. So I tossed off this drawing.
 
-![asset-img-batch-0-img-10-d53a184e.jpeg](asset-img-batch-0-img-10-d53a184e.jpeg)
+![asset-img-batch-0-img-10-d53a184e.jpeg](../img/asset-img-batch-0-img-10-d53a184e.jpeg)
 
 And I threw out an explanation with it.
 

@@ -4,7 +4,7 @@ previous_page: "[045_page.md](./045_page.md)"
 next_page: "[047_page.md](./047_page.md)"
 ---
 
-![asset-img-batch-46-img-p46-0-f613577b.jpeg](asset-img-batch-46-img-p46-0-f613577b.jpeg)
+![asset-img-batch-46-img-p46-0-f613577b.jpeg](../img/asset-img-batch-46-img-p46-0-f613577b.jpeg)
 
 "Please--tame me!" he said.
 

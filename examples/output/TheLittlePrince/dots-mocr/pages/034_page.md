@@ -9,7 +9,7 @@ footer: "35"
 
 The sixth planet was ten times larger than the last one. It was inhabited by an old gentleman who wrote voluminous books.
 
-![asset-img-batch-34-img-p34-0-82c65689.jpeg](asset-img-batch-34-img-p34-0-82c65689.jpeg)
+![asset-img-batch-34-img-p34-0-82c65689.jpeg](../img/asset-img-batch-34-img-p34-0-82c65689.jpeg)
 
 "Oh, look! Here is an explorer!" he exclaimed to himself when he saw the little prince coming.
 

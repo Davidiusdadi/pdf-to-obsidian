@@ -8,7 +8,7 @@ footer: "2"
 
 Saint-Exupery risked his life as an air mail pilot flying Northern Africa in the 1920s.
 
-![asset-img-batch-1-img-p1-0-c6b0eec2.jpeg](asset-img-batch-1-img-p1-0-c6b0eec2.jpeg)
+![asset-img-batch-1-img-p1-0-c6b0eec2.jpeg](../img/asset-img-batch-1-img-p1-0-c6b0eec2.jpeg)
 
 ## ANTOINE DE SAINT EXUPERY
 
@@ -22,6 +22,6 @@ When World War II broke out, Saint-Exupéry rejoined the French Air Force. After
 
 Shortly after completing the book, Saint-Exupéry finally got his wish. He returned to North Africa to fly a warplane for his country. On July 31, 1944, Saint-Exupéry took off on a mission. Sadly, he was never heard from again.
 
-![asset-img-batch-1-img-p1-1-b8e2ac31.jpeg](asset-img-batch-1-img-p1-1-b8e2ac31.jpeg)
+![asset-img-batch-1-img-p1-1-b8e2ac31.jpeg](../img/asset-img-batch-1-img-p1-1-b8e2ac31.jpeg)
 
 Saint-Exupery's experiences flying would inspire his most famous book, "The Little Prince."

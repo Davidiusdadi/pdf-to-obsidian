@@ -4,7 +4,7 @@ previous_page: "[009_page.md](./009_page.md)"
 next_page: "[011_page.md](./011_page.md)"
 ---
 
-![asset-img-batch-10-img-p10-0-54c64aa8.jpeg](asset-img-batch-10-img-p10-0-54c64aa8.jpeg)
+![asset-img-batch-10-img-p10-0-54c64aa8.jpeg](../img/asset-img-batch-10-img-p10-0-54c64aa8.jpeg)
 I had thus learned a second fact of great importance: this was that the planet the little prince came from was scarcely any larger than a house!
 
 But that did not really surprise me much. I knew very well that in addition to the great planets--such as the Earth, Jupiter, Mars, Venus--to which we have given names, there are also hundreds of others, some of which are so small that one has a hard time seeing them through the telescope. When an astronomer discovers one of these he does not give it a name, but only a number. He might call it, for example, "Asteroid 325."
@@ -12,7 +12,7 @@ But that did not really surprise me much. I knew very well that in addition to t
 I have serious reason to believe that the planet from which the little prince came is the asteroid known as B-612.
 
 This asteroid has only once been seen through the telescope. That was by a Turkish astronomer, in 1909.
-![asset-img-batch-10-img-p10-1-5de59122.jpeg](asset-img-batch-10-img-p10-1-5de59122.jpeg)
+![asset-img-batch-10-img-p10-1-5de59122.jpeg](../img/asset-img-batch-10-img-p10-1-5de59122.jpeg)
 On making his discovery, the astronomer had presented it to the International Astronomical Congress, in a great demonstration. But he was in Turkish costume, and so nobody would believe what he said.
 
 Grown-ups are like that . . .

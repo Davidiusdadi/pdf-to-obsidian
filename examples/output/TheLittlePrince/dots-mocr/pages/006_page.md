@@ -20,7 +20,7 @@ But I had never drawn a sheep. So I drew for him one of the two pictures I had d
 
 So then I made a drawing.
 
-![asset-img-batch-6-img-p6-0-487feba6.jpeg](asset-img-batch-6-img-p6-0-487feba6.jpeg)
+![asset-img-batch-6-img-p6-0-487feba6.jpeg](../img/asset-img-batch-6-img-p6-0-487feba6.jpeg)
 
 He looked at it carefully, then he said:
 
@@ -28,7 +28,7 @@ He looked at it carefully, then he said:
 
 So I made another drawing.
 
-![asset-img-batch-6-img-p6-1-eb6e3223.jpeg](asset-img-batch-6-img-p6-1-eb6e3223.jpeg)
+![asset-img-batch-6-img-p6-1-eb6e3223.jpeg](../img/asset-img-batch-6-img-p6-1-eb6e3223.jpeg)
 
 My friend smiled gently and indulgently.
 

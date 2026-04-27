@@ -4,7 +4,7 @@ previous_page: "[013_page.md](./013_page.md)"
 next_page: "[015_page.md](./015_page.md)"
 ---
 
-![asset-img-batch-14-img-p14-0-de431d4f.jpeg](asset-img-batch-14-img-p14-0-de431d4f.jpeg)
+![asset-img-batch-14-img-p14-0-de431d4f.jpeg](../img/asset-img-batch-14-img-p14-0-de431d4f.jpeg)
 Perhaps you will ask me, "Why are there no other drawing in this book as magnificent and impressive as this drawing of the baobabs?"
 
 The reply is simple. I have tried. But with the others I have not been successful. When I made the drawing of the baobabs I was carried beyond myself by the inspiring force of urgent necessity.
