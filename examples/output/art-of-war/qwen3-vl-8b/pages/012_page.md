@@ -1,0 +1,7 @@
+---
+pdf_page: "[[art-of-war.pdf#page=12]]"
+previous_page: "[011_page.md](./011_page.md)"
+next_page: "[013_page.md](./013_page.md)"
+---
+
+“

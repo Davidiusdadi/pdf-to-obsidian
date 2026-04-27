@@ -1,0 +1,28 @@
+---
+pdf_page: "[[TheLittlePrince.pdf#page=52]]"
+previous_page: "[051_page.md](./051_page.md)"
+next_page: "[053_page.md](./053_page.md)"
+header: "25"
+footer: "53"
+---
+
+
+"Men," said the little prince, "set out on their way in express trains, but they do not know what they are looking for. Then they rush about, and get excited, and turn round and round . . ."
+
+And he added:
+
+"It is not worth the trouble . . ."
+
+The well that we had come to was not like the wells of the Sahara. The wells of the Sahara are mere holes dug in the sand. This one was like a well in a village. But there was no village here, and I thought I must be dreaming . . .
+
+"It is strange," I said to the little prince. "Everything is ready for use: the pulley, the bucket, the rope . . ."
+
+He laughed, touched the rope, and set the pulley to working. And the pulley moaned, like an old weathervane which the wind has long since forgotten.
+
+![asset-img-batch-52-img-p52-0-02636a10.jpeg](asset-img-batch-52-img-p52-0-02636a10.jpeg)
+
+"Do you hear?" said the little prince. "We have wakened the well, and it is singing . . ."
+
+I did not want him to tire himself with the rope.
+
+"Leave it to me," I said. "It is too heavy for you."

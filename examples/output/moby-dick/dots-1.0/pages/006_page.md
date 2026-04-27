@@ -1,0 +1,30 @@
+---
+pdf_page: "[[moby-dick#page=6]]"
+previous_page: "[005_page.md](./005_page.md)"
+next_page: "[007_page.md](./007_page.md)"
+breadcrumb:
+  - "[MOBY-DICK](./006_page.md)"
+  - (1/14)
+---
+
+# MOBY-DICK
+
+OR
+
+THE WHITE WHALE
+
+BY
+HERMAN MELVILLE
+AUTHOR OF
+“TYPEE,” “OMOO,” “WHITE JACKET,” ETC.
+
+LIBRARY OF CULTURE
+COPYRIGHTED
+DECEMBER 18, 1992
+NEW YORK
+
+NEW YORK
+UNITED STATES BOOK COMPANY
+5 AND 7 EAST SIXTEENTH STREET
+
+CHICAGO; 266 & 268 WABASH AVENUE.
